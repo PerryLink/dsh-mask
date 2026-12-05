@@ -1,6 +1,6 @@
 // types.d.ts — dsh-mask 类型契约（会话事件声明合并 + 配置类型）。
 
-declare module '@deepseek-ai/dsh-session' {
+declare module '@deepseek-ai/dsh-session/types' {
   interface SessionEventMap {
     /**
      * 一次请求前脱敏的审计记录（log-only）：只记"替换了多少处 + 类型分布"，

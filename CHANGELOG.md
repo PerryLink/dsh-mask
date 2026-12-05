@@ -48,6 +48,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.30] - 2026-12-05
+
+- Compatibility: declare DeepSeek Harness 0.2.3-alpha.4 support (>=0.2.3-0 <0.3.0-0 in engines.dsh and every @deepseek-ai/dsh-* peer range) and refresh README verification stamps.
+- Runtime: migrate the ignorable-append capability probe to the 0.2.3 Session API — `checkSessionLog` + `ArraySessionData` + `Session.fromData` — because `@deepseek-ai/dsh-session` no longer exports `Session`/`SessionStore` as values. The plugin now loads on 0.2.3 instead of failing at ESM link time; the gate still closes when the host cannot stamp `ignorable`.
+- Dependencies: add `@deepseek-ai/dsh-session-store` and `@deepseek-ai/dsh-session-data` as peers (`>=0.2.3-0 <0.3.0-0`) and devDependencies (`0.2.3-alpha.4`).
+
 ## [0.2.28] - 2026-11-22
 
 ### Changed

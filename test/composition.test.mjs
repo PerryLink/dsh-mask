@@ -20,6 +20,11 @@ const entry = join(repositoryRoot, 'index.mjs')
 function configFor(pluginRow, storageRoot, configLines = []) {
   return [
     "- name: '@deepseek-ai/dsh-storage'",
+    "- id: session",
+    "  name: '@deepseek-ai/dsh-session-store'",
+    "- id: session-data-persisted",
+    "  name: '@deepseek-ai/dsh-session-data-persisted'",
+    "- name: '@deepseek-ai/dsh-session-projection'",
     "- name: '@deepseek-ai/dsh-storage-json'",
     '  config:',
     `    root: ${JSON.stringify(storageRoot)}`,
@@ -28,6 +33,7 @@ function configFor(pluginRow, storageRoot, configLines = []) {
     '    backend: json',
     "- name: '@deepseek-ai/dsh-system-prompt'",
     "- name: '@deepseek-ai/dsh-tools'",
+    "- name: '@deepseek-ai/dsh-tool-registry-native'",
     "- name: '@deepseek-ai/dsh-commands'",
     `- name: ${JSON.stringify(pluginRow)}`,
     ...(configLines.length > 0 ? ['  config: ', ...configLines.map(line => `    ${line}`)] : []),

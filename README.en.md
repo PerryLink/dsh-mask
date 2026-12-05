@@ -13,7 +13,7 @@ Current version `0.2.28`.
 
 A pure host-side PII masking middleware for DeepSeek Harness: phones, emails, ID cards, bank cards, and keys become placeholders at the model boundary, and the restore table stays on your own machine.
 
-Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.1` (2026-11-22).
+Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 

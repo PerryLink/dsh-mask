@@ -11,6 +11,7 @@ import assert from 'node:assert/strict'
 import { Context } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import CommandRuntime from '@deepseek-ai/dsh-commands'
 import * as plugin from '../index.mjs'
 
@@ -75,6 +76,7 @@ async function mountHarness(config = {}) {
   ctx.provide('systemPrompt', { tools: () => () => undefined, section: () => () => undefined })
   ctx.provide('storageDomain', makeStorageDomain())
   await ctx.plugin(ToolRuntime)
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(CommandRuntime)
   const agent = /** @type {any} */ (makeAgent(makeSession('s1')))
   const pluginFiber = await ctx.plugin(plugin, config)
@@ -145,6 +147,7 @@ test('A02 T1: unmounting while the domain open is in flight still closes the han
   ctx.provide('systemPrompt', { tools: () => () => undefined, section: () => () => undefined })
   ctx.provide('storageDomain', { open: () => opened })
   await ctx.plugin(ToolRuntime)
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(CommandRuntime)
   const pluginFiber = await ctx.plugin(plugin, {})
   // 卸载发生在 open 仍在飞行时（V1 形态下这里会抛 INACTIVE_EFFECT 并被空 catch 吞掉）。
@@ -168,6 +171,7 @@ test('A02 T1: a rejected domain open is reported, never left unhandled', async (
     ctx.provide('systemPrompt', { tools: () => () => undefined, section: () => () => undefined })
     ctx.provide('storageDomain', { open: () => Promise.reject(new Error('backend down')) })
     await ctx.plugin(ToolRuntime)
+    await ctx.plugin(NativeToolRegistry)
     await ctx.plugin(CommandRuntime)
     const pluginFiber = await ctx.plugin(plugin, {})
     // 拒绝必须被显式处理（可见告警），而不是浮空 promise。

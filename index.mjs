@@ -19,9 +19,10 @@
 // 恢复表降级为纯内存并一次性告警），tools 经 ctx.inject 可选注册；lib/ 零 DSH
 // 依赖，服务只在边界接线。
 
-import { Context } from '@deepseek-ai/cordis'
 import Schema from '@deepseek-ai/schemastery'
-import SessionStore, { KNOWN_SESSION_EVENT_TYPES } from '@deepseek-ai/dsh-session'
+import { KNOWN_SESSION_EVENT_TYPES, SessionId, checkSessionLog } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import { Session } from '@deepseek-ai/dsh-session-store'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import {
   COMMAND_NAME,
@@ -56,23 +57,26 @@ export const inject = ['commands']
 
 /**
  * 宿主 append 是否盖章 ignorable 信封（运行时能力探测）。
- * 在全新 detached Context 上构造 SessionStore（绝不接入宿主持久化）：追加一条带
- * { ignorable: true } 的探测事件并回读信封标记。rc.2 的 append 只消费
- * surfaceOp/sourceEventSeqs，静默丢弃未知选项键 → 标记缺失 → false（门保持关闭）；
- * 支持 ignorable 信封的宿主 → true。
- * 探测留下的空壳 Context/SessionStore 不持有宿主句柄、定时器或监听器，
+ * 在纯内存 ArraySessionData 上构造 detached Session（绝不接入宿主持久化）：
+ * 追加一条带 { ignorable: true } 的探测事件并回读信封标记。0.2.2 线与
+ * 0.2.3-alpha.4 的 append 只消费 surfaceOp/sourceEventSeqs，静默丢弃未知选项键
+ * → 标记缺失 → false（门保持关闭）；支持 ignorable 信封的宿主 → true。
+ * 探测留下的 Session/ArraySessionData 不持有宿主句柄、定时器或监听器，
  * 返回后即成为 GC 垃圾，无需（也没有 API 可）显式收尾。
  * @returns {boolean} 宿主支持 ignorable 信封。
  */
 export function probeIgnorableAppend() {
   try {
-    const store = new SessionStore(new Context())
-    const session = store.create()
+    // 0.2.3 起 Session 类不再由 @deepseek-ai/dsh-session 导出：Session/SessionStore
+    // 在 dsh-session-store，数据视图在 dsh-session-data。
+    const id = SessionId('probe')
+    const data = new ArraySessionData(checkSessionLog(id, undefined, undefined, undefined, 'snapshot'))
+    const session = Session.fromData(data, { mode: 'create' })
     const event = session.append(SESSION_EVENTS.APPLIED, {
       sessionId: 'probe',
       replaced: 0,
       distribution: {},
-    // @ts-ignore rc.2 append takes no envelope option for non-surface types — probing it is the point.
+    // @ts-ignore append takes no envelope option for non-surface types — probing it is the point.
     }, /** @type {any} */ ({ ignorable: true }))
     return event?.ignorable === true
   } catch {

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { applyEntryPatches, entryListSchema } from '@deepseek-ai/cordis-plugin-include'
+import { applyEntryPatches } from '@deepseek-ai/cordis-plugin-include'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
@@ -15,10 +15,10 @@ const patchText = readFileSync(join(root, 'cordis.patch.yml'), 'utf8')
 // entryListSchema 解析补丁，确保测试与真实 loader 的补丁语义零漂移。
 const requireFromHere = createRequire(import.meta.url)
 const includeEntry = requireFromHere.resolve('@deepseek-ai/cordis-plugin-include')
-const yaml = createRequire(includeEntry)('js-yaml')
+const yaml = createRequire(includeEntry)('yaml')
 
 /** @type {Array<{id?: string, insert?: any[]}>} 解析后的 bundle patch（PatchOptions[]）。 */
-const patch = yaml.load(patchText, { schema: entryListSchema })
+const patch = yaml.parse(patchText)
 
 /**
  * Row `name:` keys sit at the six-space indent directly under each `- id:`
@@ -76,7 +76,7 @@ test('applying the patch to a web profile does not duplicate loader entry ids', 
     { id: 'storage-json', name: '@deepseek-ai/dsh-storage-json' },
     { id: 'storage-domain', name: '@deepseek-ai/dsh-storage-domain' },
   ]
-  const composed = applyEntryPatches(webProfile, patch, () => {})
+  const composed = applyEntryPatches(webProfile, patch, () => {}).data
   const ids = composed.map((entry) => entry.id).filter(Boolean)
   assert.equal(new Set(ids).size, ids.length, `duplicate loader entry id under web profile: ${ids.join(', ')}`)
   assert.equal(composed.filter((entry) => entry.id === 'storage').length, 1, 'storage must be provided exactly once')

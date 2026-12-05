@@ -11,7 +11,11 @@
 
 DeepSeek Harness के लिए शुद्ध host-side PII मास्किंग मिडलवेयर: फ़ोन, ईमेल, आईडी कार्ड, बैंक कार्ड और कुंजियाँ मॉडल सीमा पर प्लेसहोल्डर बन जाते हैं, और पुनर्स्थापना तालिका आपकी अपनी मशीन पर रहती है।
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.1` (2026-11-22).
+अंतिम सत्यापन: DeepSeek Harness.
+
+अंतिम सत्यापन: DeepSeek Harness.
+
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
