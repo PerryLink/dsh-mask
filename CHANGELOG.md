@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.31] - 2026-12-09
+
+### Fixed
+
+- **No more silent bypass for text over 1 MB.** `_apply` now detects in 256 KB chunks with a 4 KB overlap and keeps full-text offsets, so a phone/email/key near or beyond the old boundary is still masked.
+- **Default scope now covers tool results.** `cordis.patch.yml` ships `[messages, tools]`; the previous default left file reads and command output unmasked, contradicting the "plaintext never reaches the session log" guarantee.
+- **Key coverage expanded** to GCP API keys, JWTs, PEM private keys, `aws_secret_access_key`, and `password=...`; the email regex is bounded so a long unbroken run cannot trigger quadratic backtracking.
+- **Host range narrowed to `>=0.2.3-0 <0.3.0`.** The runtime imports `@deepseek-ai/dsh-session-store` / `dsh-session-data`, which do not exist on 0.2.0–0.2.2; the old engines range promised hosts that could only fail at ESM link time.
+
 ## [0.2.24] - 2026-11-05
 
 ### Changed

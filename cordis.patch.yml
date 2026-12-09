@@ -39,6 +39,7 @@
         # Accepts a single string or an array: [messages, tools].
         scope:
           - messages
+          - tools
         # Surface switches: register the /mask command and the mask_test tool.
         registerCommand: true
         registerTools: true

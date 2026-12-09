@@ -236,6 +236,28 @@ test('empty and oversized text return unchanged', () => {
   assert.equal(s.strip(''), '')
 })
 
+test('oversized text is still scanned instead of being returned verbatim', () => {
+  const s = stripper()
+  const phone = '13812345678'
+  const text = 'x'.repeat(1_000_001) + ' ' + phone
+  const out = s.strip(text)
+  assert.ok(out.length > 1_000_000)
+  assert.ok(!out.includes(phone))
+  assert.ok(out.includes('<PHONE_1>'))
+})
+
+test('extra key shapes (GCP, JWT, AWS secret, password, PEM) are masked', () => {
+  const s = stripper()
+  const gcp = 'AIza' + 'a'.repeat(35)
+  const jwt = 'eyJ' + 'a'.repeat(20) + '.' + 'b'.repeat(20) + '.' + 'c'.repeat(20)
+  const aws = 'aws_secret_access_key = ' + 'A'.repeat(40)
+  const password = 'password=hunter2'
+  const pem = '-----BEGIN RSA PRIVATE KEY-----\nMIIEow\n-----END RSA PRIVATE KEY-----'
+  for (const secret of [gcp, jwt, aws, password, pem]) {
+    assert.ok(s.strip('prefix ' + secret + ' suffix').includes('<KEY_'), secret)
+  }
+})
+
 // ---------------------------------------------------------------------------
 // 回载（loadMapping，跨重启还原）
 // ---------------------------------------------------------------------------
