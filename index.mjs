@@ -63,14 +63,18 @@ export const inject = ['commands']
  * → 标记缺失 → false（门保持关闭）；支持 ignorable 信封的宿主 → true。
  * 探测留下的 Session/ArraySessionData 不持有宿主句柄、定时器或监听器，
  * 返回后即成为 GC 垃圾，无需（也没有 API 可）显式收尾。
+ * @param {import('@deepseek-ai/dsh-session-data').SessionDataService} [sessionData] -
+ *   宿主当前挂载的 sessionData 服务：detached 数据只绑定它做 state 读取（append 不落盘，
+ *   本探测也不读 state）；缺失时无法构造 0.3.0+ 要求的二参数据 → 失败关闭（false）。
  * @returns {boolean} 宿主支持 ignorable 信封。
  */
-export function probeIgnorableAppend() {
+export function probeIgnorableAppend(sessionData) {
   try {
+    if (sessionData === undefined) return false
     // 0.2.3 起 Session 类不再由 @deepseek-ai/dsh-session 导出：Session/SessionStore
     // 在 dsh-session-store，数据视图在 dsh-session-data。
     const id = SessionId('probe')
-    const data = new ArraySessionData(checkSessionLog(id, undefined, undefined, undefined, 'snapshot'))
+    const data = new ArraySessionData(checkSessionLog(id, undefined, undefined, undefined, 'snapshot'), sessionData)
     const session = Session.fromData(data, { mode: 'create' })
     const event = session.append(SESSION_EVENTS.APPLIED, {
       sessionId: 'probe',
@@ -323,7 +327,7 @@ export function apply(ctx, config = {}) {
 
   const logger = ctx.logger(PLUGIN_NAME)
   const warn = (message) => logger.warn(message)
-  const eventGate = makeEventGate(KNOWN_SESSION_EVENT_TYPES, probeIgnorableAppend(), warn)
+  const eventGate = makeEventGate(KNOWN_SESSION_EVENT_TYPES, probeIgnorableAppend(ctx.get('sessionData')), warn)
 
   // --- 恢复表：可选 storageDomain 的 'dsh_mask' 领域（异步打开，操作路径 await）。
   // storageDomain 缺失（bare profile 未组合存储栈）时降级为纯内存恢复表，
