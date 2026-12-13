@@ -7,7 +7,7 @@
 
 # dsh-mask
 
-Current version `0.2.34`.
+Current version `0.2.35`.
 
 **Anonymize personal data before it reaches the model — the plaintext never enters your session log.**
 
@@ -125,9 +125,9 @@ user message ──agent/pre-step──▶ placeholders ──model──▶ pla
 
 ### Examples
 
-![dsh-mask: real terminal run](https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-demo.gif)
+![dsh-mask: illustrative terminal-output render](https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-demo.gif)
 
-*Animated replay of a real run recorded in this repository.*
+*Illustrative mockup: animated frames rendered from the real command output in this repository (not a screenshot).*
 
 These are the plugin's real entry points; install once, then call one.
 

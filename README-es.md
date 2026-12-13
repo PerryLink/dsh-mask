@@ -49,9 +49,9 @@ Antes de que un mensaje llegue al modelo, `dsh-mask` reescribe los teléfonos, c
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-flow-v4-light.svg" width="100%" alt="Flujo de datos de dsh-mask: mensaje del usuario → enmascarado en agent/pre-step → modelo → /mask restore → archivo controlado">
 </picture>
 
-![dsh-mask: ejecución real de terminal](https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-demo.gif)
+![dsh-mask: mockup ilustrativo (salida real renderizada) de terminal](https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-demo.gif)
 
-*Repetición animada de una ejecución real registrada en este repositorio.*
+*Mockup ilustrativo: fotogramas animados renderizados a partir de la salida real del comando en este repositorio (no es una captura de pantalla).*
 
 ## Instalación en tres pasos
 

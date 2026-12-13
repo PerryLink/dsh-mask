@@ -49,9 +49,9 @@ dsh plugin --profile <name> add dsh-mask
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-flow-v4-light.svg" width="100%" alt="dsh-mask डेटा प्रवाह: उपयोगकर्ता संदेश → agent/pre-step मास्किंग → मॉडल → /mask restore → नियंत्रित फ़ाइल">
 </picture>
 
-![dsh-mask का असली टर्मिनल रन](https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-demo.gif)
+![dsh-mask का इलस्ट्रेटिव टर्मिनल-आउटपुट रेंडर](https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-demo.gif)
 
-*इस रिपॉज़िटरी में दर्ज असली रन का एनिमेटेड रीप्ले।*
+*इलस्ट्रेटिव मॉकअप: इस रिपॉज़िटरी में असली कमांड आउटपुट से रेंडर किए गए एनिमेटेड फ़्रेम (स्क्रीनशॉट नहीं)।*
 
 ## तीन चरणों में शुरुआत
 
