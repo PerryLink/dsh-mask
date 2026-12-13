@@ -7,7 +7,7 @@
 
 # dsh-mask
 
-Current version `0.2.35`.
+Current version `0.2.36`.
 
 **Anonymize personal data before it reaches the model — the plaintext never enters your session log.**
 
@@ -128,6 +128,12 @@ user message ──agent/pre-step──▶ placeholders ──model──▶ pla
 ![dsh-mask: illustrative terminal-output render](https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-demo.gif)
 
 *Illustrative mockup: animated frames rendered from the real command output in this repository (not a screenshot).*
+
+**Real DSH Web UI screenshot** (captured on 2026-12-13 with `dsh web` after installing this package into an isolated `DSH_HOME` via `dsh plugin --profile web add`: the Plugins → Installed plugin detail page, showing the name Mask, version v0.2.36 and component status `1 total · 1 running`):
+
+![dsh-mask real DSH Web UI screenshot: the Plugins → Installed plugin detail page showing the name Mask, version v0.2.36 and component status 1 total · 1 running](https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-plugins-card-2026-12-13.png)
+
+*This image is a real DSH Web UI screenshot, not a render; the older demo GIF above remains an illustrative mockup.*
 
 These are the plugin's real entry points; install once, then call one.
 

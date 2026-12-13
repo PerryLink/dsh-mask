@@ -53,6 +53,12 @@ Antes que uma mensagem chegue ao modelo, o `dsh-mask` reescreve os telefones, e-
 
 *Mockup ilustrativo: quadros animados renderizados a partir da saída real do comando neste repositório (não é uma captura de tela).*
 
+**Captura real da interface web do DSH** (capturada em 2026-12-13 com `dsh web` após instalar este pacote em um `DSH_HOME` isolado via `dsh plugin --profile web add`: a página de detalhes do plugin em Plugins → Installed, com o nome Mask, a versão v0.2.36 e o estado dos componentes `1 total · 1 running`):
+
+![captura real da interface web do DSH para dsh-mask: a página de detalhes do plugin em Plugins → Installed, com o nome Mask, a versão v0.2.36 e o estado dos componentes 1 total · 1 running](https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-plugins-card-2026-12-13.png)
+
+*Esta imagem é uma captura real da interface web do DSH, não um render; o GIF de demonstração acima continua sendo um mockup ilustrativo.*
+
 ## Instalação em três passos
 
 1. **Instale** (escolha um canal):

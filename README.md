@@ -7,7 +7,7 @@
 
 # dsh-mask
 
-当前版本 `0.2.35`。
+当前版本 `0.2.36`。
 
 **在个人数据抵达模型之前完成脱敏——原文永不进入会话日志。**
 
@@ -43,6 +43,12 @@ dsh plugin --profile <name> add dsh-mask
 ![dsh-mask 终端输出示意渲染](https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-demo.gif)
 
 *示意动图（Illustrative mockup）：由本仓库真实命令输出渲染的示意帧，不是真实截图。*
+
+**真实 DSH Web UI 截图**（2026-12-13 在隔离的 `DSH_HOME` 中用 `dsh plugin --profile web add` 安装本包后由 `dsh web` 捕获：Plugins → Installed 插件详情页，显示名称 Mask、版本 v0.2.36 与组件状态 `1 total · 1 running`）：
+
+![dsh-mask 的真实 DSH Web UI 截图：Plugins → Installed 插件详情页，显示名称 Mask、版本 v0.2.36 与组件状态 1 total · 1 running](https://raw.githubusercontent.com/PerryLink/dsh-mask/main/docs/assets/dsh-mask-plugins-card-2026-12-13.png)
+
+*本图是真实 DSH Web UI 截图，不是渲染图；上方旧图仍标注为 Illustrative mockup 示意渲染。*
 
 发消息给模型之前，`dsh-mask` 先把里面的电话、邮箱、身份证、银行卡、密钥换成 `<PHONE_1>` 这样的占位符——模型看到的、会话日志记下的，都只有占位符。真正的原文只存在主机侧的恢复表里（内存 + 受控的 `dsh_mask` 存储域），随时可以调用 `/mask restore` 显式取回：原文以 `0600` 权限的文件交付，路径才进日志。纯正则、零依赖、无网络请求。
 

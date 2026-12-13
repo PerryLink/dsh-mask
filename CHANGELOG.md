@@ -57,6 +57,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.36] - 2026-12-13
+
+### Changed
+
+- Images: add a **real DSH Web UI screenshot** of the installed plugin — the Plugins → Installed detail page captured from an isolated `DSH_HOME` (`dsh plugin --profile web add`, then `dsh web`), showing the name "Mask", version v0.2.36 and the `1 total · 1 running` component status. All five READMEs link `docs/assets/dsh-mask-plugins-card-2026-12-13.png`; the existing demo GIF keeps its illustrative-mockup label. `capture.json` and `screenshots.json` record the real capture (command, selectors, assertions, SHA-256). No code/API change.
+
 ## [0.2.35] - 2026-12-13
 
 ### Changed

@@ -14,5 +14,41 @@
     "gifSeconds": 4
   },
   "illustrative": true,
-  "illustrativeNote": "Images are illustrative mockups rendered from real command output, not screenshots."
+  "illustrativeNote": "Images under docs/assets labelled illustrative are mockups rendered from real command output, not screenshots. The Plugins-page screenshot docs/assets/dsh-mask-plugins-card-2026-12-13.png is a REAL capture: dsh-mask was installed into an isolated DSH_HOME (`dsh plugin --profile web add --registry=https://registry.npmjs.org file:<repo>`), served by `dsh web --no-open`, and the Plugins → Installed plugin detail page was screenshotted with Playwright (Chromium, --no-sandbox) at 1440x900.",
+  "realCaptures": [
+    {
+      "path": "docs/assets/dsh-mask-plugins-card-2026-12-13.png",
+      "kind": "plugins-card",
+      "real": true,
+      "illustrative": false,
+      "dsh_version": "0.3.0-rc.1",
+      "dsh_build": "0.3.0-rc.1-bb6cdc3-dirty",
+      "captured_at": "2026-12-13T23:11:08+08:00",
+      "viewport": "1440x900",
+      "browser": "Chromium (Playwright 1.61.1) headless, --no-sandbox",
+      "install_command": "DSH_HOME=<isolated mktemp dir> dsh plugin --profile web add --registry=https://registry.npmjs.org file:/mnt/d/Projects/dsh/plugins/dsh-mask",
+      "serve_command": "DSH_HOME=<same isolated dir> dsh web --no-open --port <port>",
+      "selector_path": [
+        "button.CHBlSW_panelRow (text \"Plugins\")",
+        "[data-plugin-package=\"dsh-mask\"]",
+        "detail page: .yiI2Ha_pageBody (scrolled 70px); .yiI2Ha_sectionHead .yiI2Ha_sectionCount"
+      ],
+      "assertions": {
+        "installed_card_present": true,
+        "display_name": "Mask",
+        "version_badge": "v0.2.36",
+        "components": "1 total · 1 running",
+        "components_total": 1,
+        "components_running": 1,
+        "current_version_text": "Current version | 0.2.36",
+        "png": "1440x900",
+        "png_bytes": 89884,
+        "page_errors": []
+      },
+      "image_sha256": "3e371554ce3faec0c81951e0efee11c0b3f8eb70f0f68b82e4e214ec8cb85677",
+      "image_bytes": 89884,
+      "alt": "dsh-mask real DSH Web UI screenshot: the Plugins -> Installed plugin detail page showing the name Mask, version v0.2.36 and component status 1 total · 1 running",
+      "caption": "Real DSH Web UI screenshot (not a render): the Plugins -> Installed plugin detail page after installing dsh-mask into an isolated DSH_HOME; the header shows the name \"Mask\", the version badge v0.2.36 and the package id, and the Components section reports \"1 total · 1 running\"."
+    }
+  ]
 }
