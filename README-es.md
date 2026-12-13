@@ -7,13 +7,11 @@
 
 # dsh-mask
 
+Versión actual `0.2.36`.
+
 **Anonimiza los datos personales antes de que lleguen al modelo: el texto plano nunca entra en tu registro de sesión.**
 
 Un middleware de enmascarado de PII puramente host-side para DeepSeek Harness: teléfonos, correos, documentos de identidad, tarjetas bancarias y claves se vuelven marcadores en el límite del modelo, y la tabla de restauración se queda en tu propia máquina.
-
-Última verificación: DeepSeek Harness.
-
-Última verificación: DeepSeek Harness.
 
 Última verificación: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
 

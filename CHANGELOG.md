@@ -57,6 +57,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Docs: add the missing `current version` line to README-es/pt/hi (`0.2.36`, matching `package.json`); remove 6 duplicate `DeepSeek Harness.` verification-stamp leftovers, keeping the single `dsh-v0.3.0-rc.1` (2026-12-12) line per README.
+
 ## [0.2.36] - 2026-12-13
 
 ### Changed
