@@ -7,7 +7,7 @@
 
 # dsh-mask
 
-Current version `0.2.36`.
+Current version `0.2.37`.
 
 **Anonymize personal data before it reaches the model — the plaintext never enters your session log.**
 
@@ -18,7 +18,7 @@ Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.3%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibility)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.3%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibility)
 [![npm](https://img.shields.io/npm/v/dsh-mask?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-mask)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-mask/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-mask/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#compatibility)
@@ -119,7 +119,7 @@ user message ──agent/pre-step──▶ placeholders ──model──▶ pla
 | `agent/pre-step` masking | never | Rewrites messages to placeholders before they are logged or sent to the model |
 | `tools/post-execute` masking | never | Rewrites tool-result text blocks to placeholders before they are logged or fed back to the model (scope: `tools`) |
 | `/mask status` | never | Enabled state, total replaced, type distribution |
-| `/mask on` / `/mask off` | never | Runtime toggle (resets to `config.enabled` on restart) |
+| `/mask on` / `/mask off` | never | Per-session runtime toggle (resets to `config.enabled` on restart) |
 | `/mask restore <text>` | yes (explicit) | Unmaps placeholders back to the values stored for this session and writes them to a controlled file (one per session, mode `0600`); the result text and the session log carry only that path and the placeholder names |
 | `mask_test` | never | Masks a snippet and reports the placeholder result + counts |
 
@@ -278,7 +278,7 @@ The detector is zero-dependency pure regex — no network requests, no model cal
 
 ## Interoperability with other DSH plugins
 
-Verified against **DSH `0.2.0-rc.2`** (the runtime this README ships for) and the high-star plugin set surveyed on 2026-10-05.
+Verified against **DSH `0.3.0-rc.1`** (the runtime this README ships for) and the high-star plugin set surveyed on 2026-10-05.
 
 This plugin **does not interfere** with other plugins, including the widely installed high-star ones:
 
@@ -300,7 +300,7 @@ Static evidence: `dsh-plugin-doctor` K10–K13 report `pass` for every check on 
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (verified 2026-12-09): `engines.dsh >=0.2.3-0 <0.3.0`; the default scope is `messages + tools`. |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (verified 2026-12-12): `engines.dsh >=0.2.3-0 <0.4.0-0`; the default scope is `messages + tools`. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Platforms | Anywhere DSH runs (pure host, zero-dependency regex; no browser half) |
 | Model | Text models fully supported; no extra model capability required |

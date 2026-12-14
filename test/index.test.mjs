@@ -225,6 +225,21 @@ test('/mask off disables masking and /mask restore unmaps placeholders', async (
   await rm(restoreDir, { recursive: true, force: true })
 })
 
+test('/mask off is scoped to the invoking session and leaves other sessions masking', async () => {
+  const mock = mount()
+  const sessionA = makeSession({ id: 's-a' })
+  const sessionB = makeSession({ id: 's-b' })
+  const agentA = makeAgent(sessionA)
+  const agentB = makeAgent(sessionB)
+  await mock.commands[0].handler({ agent: agentA, rawInput: 'off' })
+  const a = await mock.waterfall('agent/pre-step', { agent: agentA, messages: [makeTextMessage('13812345678')], turn: 1, step: 1, signal: new AbortController().signal }, () => Promise.resolve({ kind: 'enter', messages: [makeTextMessage('13812345678')] }))
+  assert.ok(a.messages[0].content[0].text.includes('13812345678'), 'the disabled session is not masked')
+  const b = await mock.waterfall('agent/pre-step', { agent: agentB, messages: [makeTextMessage('13812345678')], turn: 1, step: 1, signal: new AbortController().signal }, () => Promise.resolve({ kind: 'enter', messages: [makeTextMessage('13812345678')] }))
+  assert.ok(b.messages[0].content[0].text.includes('<PHONE_1>'), 'another session still masks')
+  const statusB = await mock.commands[0].handler({ agent: agentB, rawInput: 'status' })
+  assert.ok(statusB.text.includes('enabled'), 'status reports the per-session runtime state')
+})
+
 test('/mask restore never puts plaintext in the result text (the host logs that text verbatim)', async () => {
   // 宿主把 command/done.text 原样写进会话日志，客户端又从同一事件渲染用户可见输出，
   // 所以结果文本 = 转录 = 日志：明文只能走文件通道，结果里只允许出现占位符与路径。

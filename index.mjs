@@ -363,16 +363,21 @@ export function apply(ctx, config = {}) {
     onError: (error) => warn(messageOf(error)),
   })
 
-  // --- 运行时开关（/mask on|off；重启回到 config.enabled）。
-  let runtimeEnabled = true
+  // --- 运行时开关（/mask on|off；按会话隔离，重启回到默认开启）。
+  // 一个会话关闭遮罩不得让其他并行会话的 PII 也失去保护。
+  const runtimeDisabled = new Set()
+  const isRuntimeEnabled = (sessionId) =>
+    sessionId === undefined || sessionId === null || sessionId === ''
+      ? true
+      : !runtimeDisabled.has(String(sessionId))
 
   // --- agent/pre-step 遮罩（waterfall：先 next() 取下游决策，再遮罩其消息）。
   if (resolved.scope.includes(SCOPES.MESSAGES)) {
     ctx.on('agent/pre-step', async ({ agent, messages }, next) => {
-      if (!runtimeEnabled) return next()
+      const sessionId = agent?.session?.id
+      if (!isRuntimeEnabled(sessionId)) return next()
       const decision = await next()
       if (decision.kind !== 'enter') return decision
-      const sessionId = agent?.session?.id
       if (sessionId === undefined || sessionId === null || sessionId === '') return decision
       const stripper = store.stripperFor(sessionId)
       const before = stripper.stats()
@@ -399,10 +404,10 @@ export function apply(ctx, config = {}) {
   // 作用域落在结果这一可改写的模型可见面（见 ARCHITECTURE.md）。
   if (resolved.scope.includes(SCOPES.TOOLS)) {
     ctx.on('tools/post-execute', async (exec, result, next) => {
-      if (!runtimeEnabled) return next()
+      const sessionId = exec?.agent?.session?.id
+      if (!isRuntimeEnabled(sessionId)) return next()
       const decision = await next()
       if (decision.kind !== 'accept') return decision
-      const sessionId = exec?.agent?.session?.id
       if (sessionId === undefined || sessionId === null || sessionId === '') return decision
       const stripper = store.stripperFor(sessionId)
       const before = stripper.stats()
@@ -466,16 +471,22 @@ export function apply(ctx, config = {}) {
         return { kind: 'success', text: HELP_TEXT }
       }
       if (actionKey === 'on') {
-        runtimeEnabled = true
+        if (sessionId === undefined || sessionId === null || sessionId === '') {
+          return { kind: 'error', text: 'mask: on requires an active session' }
+        }
+        runtimeDisabled.delete(String(sessionId))
         return { kind: 'success', text: 'mask: masking enabled (runtime; config.enabled is the persistent switch)' }
       }
       if (actionKey === 'off') {
-        runtimeEnabled = false
+        if (sessionId === undefined || sessionId === null || sessionId === '') {
+          return { kind: 'error', text: 'mask: off requires an active session' }
+        }
+        runtimeDisabled.add(String(sessionId))
         return { kind: 'success', text: 'mask: masking disabled (runtime; re-enable with /mask on)' }
       }
       if (actionKey === 'status') {
         const stats = sessionId ? store.stats(sessionId) : { replaced: 0, distribution: {} }
-        return { kind: 'success', text: renderStatus({ enabled: runtimeEnabled, ...stats }) }
+        return { kind: 'success', text: renderStatus({ enabled: isRuntimeEnabled(sessionId), ...stats }) }
       }
       if (actionKey === 'restore') {
         const snippet = rest.join(' ')

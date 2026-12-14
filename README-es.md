@@ -7,7 +7,7 @@
 
 # dsh-mask
 
-Versión actual `0.2.36`.
+Versión actual `0.2.37`.
 
 **Anonimiza los datos personales antes de que lleguen al modelo: el texto plano nunca entra en tu registro de sesión.**
 
@@ -18,7 +18,7 @@ Un middleware de enmascarado de PII puramente host-side para DeepSeek Harness: t
 [Instalar](#instalación-en-tres-pasos) · [Configuración](#configuración) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.3%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidad)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.3%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidad)
 [![npm](https://img.shields.io/npm/v/dsh-mask?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-mask)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-mask/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-mask/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#compatibilidad)
@@ -129,7 +129,7 @@ mensaje de usuario ──agent/pre-step──▶ marcadores ──modelo──�
 | Enmascarado `agent/pre-step` | nunca | Reescribe mensajes a marcadores antes de que se registren o se envíen al modelo |
 | Enmascarado `tools/post-execute` | nunca | Reescribe bloques de texto de resultados de herramientas a marcadores antes de que se registren o se realimenten al modelo (scope: `tools`) |
 | `/mask status` | nunca | Estado de activación, total reemplazado, distribución por tipo |
-| `/mask on` / `/mask off` | nunca | Alternancia en tiempo de ejecución (vuelve a `config.enabled` al reiniciar) |
+| `/mask on` / `/mask off` | nunca | Alternancia en tiempo de ejecución de esta sesión (vuelve a `config.enabled` al reiniciar) |
 | `/mask restore <text>` | sí (explícito) | Desmapea marcadores a los valores guardados para esta sesión y los escribe en un archivo controlado (uno por sesión, modo `0600`); el texto del resultado y el registro de sesión solo llevan esa ruta y los nombres de los marcadores |
 | `mask_test` | nunca | Enmascara un fragmento y reporta el resultado con marcadores + conteos |
 
@@ -278,7 +278,7 @@ El detector es regex puro sin dependencias —sin peticiones de red, sin llamada
 
 ## Interoperabilidad con otros plugins DSH
 
-Verificado contra **DSH `0.2.0-rc.2`** (el runtime para el que se publica este README) y el conjunto de plugins con más estrellas sondeado el 2026-10-05.
+Verificado contra **DSH `0.3.0-rc.1`** (el runtime para el que se publica este README) y el conjunto de plugins con más estrellas sondeado el 2026-10-05.
 
 Este plugin **no interfiere** con otros plugins, incluidos los de más estrellas ampliamente instalados:
 
@@ -300,7 +300,7 @@ Evidencia estática: `dsh-plugin-doctor` K10–K13 dan `pass` en todas las compr
 
 | Superficie | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (verificado el 2026-12-09): `engines.dsh >=0.2.3-0 <0.3.0`; el alcance predeterminado es `messages + tools`. |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (verificado el 2026-12-12): `engines.dsh >=0.2.3-0 <0.4.0-0`; el alcance predeterminado es `messages + tools`. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Plataformas | Donde corra DSH (host puro, regex sin dependencias; sin mitad de navegador) |
 | Modelo | Modelos de texto totalmente soportados; no requiere capacidades extra del modelo |

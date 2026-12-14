@@ -7,7 +7,7 @@
 
 # dsh-mask
 
-当前版本 `0.2.36`。
+当前版本 `0.2.37`。
 
 **在个人数据抵达模型之前完成脱敏——原文永不进入会话日志。**
 
@@ -18,7 +18,7 @@
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.3%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.3%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
 [![npm](https://img.shields.io/npm/v/dsh-mask?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-mask)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-mask/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-mask/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#兼容性)
@@ -129,7 +129,7 @@ dsh plugin --profile <name> add dsh-mask
 | `agent/pre-step` 遮罩 | 永不 | 把消息重写为占位符后再落盘/送模型 |
 | `tools/post-execute` 遮罩 | 永不 | 把工具结果文本重写为占位符后再落盘/回喂模型（`scope: tools`） |
 | `/mask status` | 永不 | 启用状态、替换总数、类型分布 |
-| `/mask on` / `/mask off` | 永不 | 运行时开关（重启回到 `config.enabled`） |
+| `/mask on` / `/mask off` | 永不 | 本会话的运行时开关（重启回到 `config.enabled`；不影响其他会话） |
 | `/mask restore <text>` | 是（显式） | 把占位符还原为本会话存储的值并写进受控文件（每会话一个，mode `0600`）；结果文本与会话日志只带该路径与占位符名 |
 | `mask_test` | 永不 | 遮罩一段文本并报告占位符结果 + 计数 |
 
@@ -278,7 +278,7 @@ profile patch 覆盖示例：
 
 ## 与其他 DSH 插件的互操作性
 
-已对照 **DSH `0.2.0-rc.2`**（本 README 面向的运行时）与 2026-10-05 实测的高星插件集验证。
+已对照 **DSH `0.3.0-rc.1`**（本 README 面向的运行时）与 2026-10-05 实测的高星插件集验证。
 
 本插件**不干扰**其他插件，包括广泛安装的高星插件：
 
@@ -300,7 +300,7 @@ profile patch 覆盖示例：
 
 | 维度 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-09 已核验）：`engines.dsh >=0.2.3-0 <0.3.0`；默认 scope 为 `messages + tools`。 |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1`（2026-12-12 已核验）：`engines.dsh >=0.2.3-0 <0.4.0-0`；默认 scope 为 `messages + tools`。 |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | 平台 | 任何 DSH 可运行处（纯 host、零依赖正则；无浏览器半） |
 | 模型 | 文本模型完全支持；无需额外模型能力 |

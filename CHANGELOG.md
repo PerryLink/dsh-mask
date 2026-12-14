@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.37] - 2026-12-15
+
+### Fixed
+
+- Runtime `/mask on|off` is now isolated per session; disabling masking in one session no longer removes PII protection from other concurrent sessions.
+- Restore-table persistence is serialized per session to avoid lost updates under concurrent writes.
+- Peer dependency and compatibility documentation aligned with the DSH 0.3.x line.
+
+
 ## [0.2.31] - 2026-12-09
 
 ### Fixed

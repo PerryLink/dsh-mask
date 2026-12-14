@@ -7,7 +7,7 @@
 
 # dsh-mask
 
-वर्तमान संस्करण `0.2.36`।
+वर्तमान संस्करण `0.2.37`।
 
 **व्यक्तिगत डेटा को मॉडल तक पहुँचने से पहले अनाम करें — मूल पाठ आपके सत्र लॉग में कभी नहीं जाता।**
 
@@ -18,7 +18,7 @@ DeepSeek Harness के लिए शुद्ध host-side PII मास्क�
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.3%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.3%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
 [![npm](https://img.shields.io/npm/v/dsh-mask?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-mask)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-mask/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-mask/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#संगतता)
@@ -129,7 +129,7 @@ dsh plugin --profile <name> add dsh-mask
 | `agent/pre-step` मास्किंग | कभी नहीं | संदेशों को लॉग होने या मॉडल को जाने से पहले प्लेसहोल्डर में बदलता है |
 | `tools/post-execute` मास्किंग | कभी नहीं | टूल परिणाम के टेक्स्ट ब्लॉक को लॉग होने या मॉडल को वापस जाने से पहले प्लेसहोल्डर में बदलता है (scope: `tools`) |
 | `/mask status` | कभी नहीं | सक्षम स्थिति, कुल बदले गए, प्रकार-वितरण |
-| `/mask on` / `/mask off` | कभी नहीं | रनटाइम टॉगल (रीस्टार्ट पर `config.enabled` पर लौटता है) |
+| `/mask on` / `/mask off` | कभी नहीं | इस सत्र का रनटाइम टॉगल (रीस्टार्ट पर `config.enabled` पर लौटता है) |
 | `/mask restore <text>` | हाँ (स्पष्ट) | प्लेसहोल्डर को इस सत्र के संग्रहीत मानों में बदलकर नियंत्रित फ़ाइल में लिखता है (प्रति सत्र एक, mode `0600`); परिणाम पाठ और सत्र लॉग में केवल वह पथ और प्लेसहोल्डर नाम जाते हैं |
 | `mask_test` | कभी नहीं | अंश को मास्क करके प्लेसहोल्डर परिणाम + गिनती देता है |
 
@@ -278,7 +278,7 @@ mask: restore failed: EEXIST: file already exists, mkdir '/tmp/dsh-mask-probe-no
 
 ## अन्य DSH प्लगइनों के साथ इंटरऑपरेबिलिटी
 
-**DSH `0.2.0-rc.2`** (वह रनटाइम जिसके लिए यह README प्रकाशित है) और 2026-10-05 को सर्वे किए गए उच्च-स्टार प्लगइन सेट के विरुद्ध सत्यापित।
+**DSH `0.3.0-rc.1`** (वह रनटाइम जिसके लिए यह README प्रकाशित है) और 2026-10-05 को सर्वे किए गए उच्च-स्टार प्लगइन सेट के विरुद्ध सत्यापित।
 
 यह प्लगइन अन्य प्लगइनों में **हस्तक्षेप नहीं करता**, उन व्यापक रूप से इंस्टॉल उच्च-स्टार प्लगइनों सहित:
 
@@ -300,7 +300,7 @@ mask: restore failed: EEXIST: file already exists, mkdir '/tmp/dsh-mask-probe-no
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-09 को सत्यापित): `engines.dsh >=0.2.3-0 <0.3.0`; डिफ़ॉल्ट स्कोप `messages + tools` है। |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12 को सत्यापित): `engines.dsh >=0.2.3-0 <0.4.0-0`; डिफ़ॉल्ट स्कोप `messages + tools` है। |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | प्लेटफ़ॉर्म | जहाँ DSH चले (शुद्ध host, शून्य-निर्भरता regex; कोई ब्राउज़र आधा नहीं) |
 | मॉडल | टेक्स्ट मॉडल पूर्ण रूप से समर्थित; कोई अतिरिक्त मॉडल क्षमता आवश्यक नहीं |

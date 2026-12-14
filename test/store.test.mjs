@@ -58,6 +58,41 @@ test('persist=false never touches the domain', async () => {
   assert.equal(data.restore.size, 0)
 })
 
+test('persist serializes per-session writes so an older snapshot cannot overwrite a newer one', async () => {
+  const { data, domain } = makeDomain()
+  let puts = 0
+  let releaseFirst = () => {}
+  let firstEnteredResolve = () => {}
+  const gate = new Promise((resolve) => { releaseFirst = () => { resolve(undefined) } })
+  const firstEntered = new Promise((resolve) => { firstEnteredResolve = () => { resolve(undefined) } })
+  const slowDomain = {
+    ...domain,
+    table() {
+      const table = domain.table('restore')
+      return {
+        ...table,
+        async put(key, value) {
+          puts += 1
+          if (puts === 1) {
+            firstEnteredResolve()
+            await gate
+          }
+          await table.put(key, value)
+        },
+      }
+    },
+  }
+  const store = new RestoreStore({ entities: ['phone'], maxEntries: 100, maxSessions: 10, persist: true, domainPromise: Promise.resolve(slowDomain) })
+  store.mask('s1', '13812345678')
+  const first = store.persist('s1')
+  await firstEntered
+  store.mask('s1', '18987654321')
+  const second = store.persist('s1')
+  releaseFirst()
+  await Promise.all([first, second])
+  assert.ok(data.restore.get('s1').entries['<PHONE_2>'] === '18987654321', 'newer mapping must win')
+})
+
 test('restoreDetailed reports the restored text plus the placeholders it used', async () => {
   const store = new RestoreStore({ entities: ['phone', 'email'], maxEntries: 100, maxSessions: 10, persist: false })
   store.mask('s1', '联系 13812345678 / a@b.com')
