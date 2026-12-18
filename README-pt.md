@@ -7,13 +7,13 @@
 
 # dsh-mask
 
-Versão atual `0.2.37`.
+Versão atual `0.2.38`.
 
 **Anonimize dados pessoais antes que cheguem ao modelo — o texto simples nunca entra no seu registro de sessão.**
 
 Um middleware de mascaramento de PII puramente host-side para o DeepSeek Harness: telefones, e-mails, documentos de identidade, cartões bancários e chaves viram marcadores no limite do modelo, e a tabela de restauração fica na sua própria máquina.
 
-Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Instalar](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -278,7 +278,7 @@ O detector é regex puro sem dependências — sem requisições de rede, sem ch
 
 ## Interoperabilidade com outros plugins DSH
 
-Verificado contra **DSH `0.3.0-rc.1`** (o runtime para o qual este README é publicado) e o conjunto de plugins com mais estrelas pesquisado em 2026-10-05.
+Verificado contra **DSH `0.3.0-rc.4`** (o runtime para o qual este README é publicado) e o conjunto de plugins com mais estrelas pesquisado em 2026-10-05.
 
 Este plugin **não interfere** em outros plugins, incluindo os amplamente instalados com mais estrelas:
 
@@ -300,7 +300,7 @@ Evidência estática: o `dsh-plugin-doctor` K10–K13 reporta `pass` em todas as
 
 | Superfície | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (verificado em 2026-12-12): `engines.dsh >=0.2.3-0 <0.4.0-0`; o escopo padrão é `messages + tools`. |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (verificado em 2026-12-18): `engines.dsh >=0.2.3-0 <0.4.0-0`; o escopo padrão é `messages + tools`. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Plataformas | Onde o DSH rodar (host puro, regex sem dependências; sem metade de navegador) |
 | Modelo | Modelos de texto totalmente suportados; nenhuma capacidade extra de modelo é exigida |

@@ -7,13 +7,13 @@
 
 # dsh-mask
 
-Versión actual `0.2.37`.
+Versión actual `0.2.38`.
 
 **Anonimiza los datos personales antes de que lleguen al modelo: el texto plano nunca entra en tu registro de sesión.**
 
 Un middleware de enmascarado de PII puramente host-side para DeepSeek Harness: teléfonos, correos, documentos de identidad, tarjetas bancarias y claves se vuelven marcadores en el límite del modelo, y la tabla de restauración se queda en tu propia máquina.
 
-Última verificación: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Última verificación: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Instalar](#instalación-en-tres-pasos) · [Configuración](#configuración) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -278,7 +278,7 @@ El detector es regex puro sin dependencias —sin peticiones de red, sin llamada
 
 ## Interoperabilidad con otros plugins DSH
 
-Verificado contra **DSH `0.3.0-rc.1`** (el runtime para el que se publica este README) y el conjunto de plugins con más estrellas sondeado el 2026-10-05.
+Verificado contra **DSH `0.3.0-rc.4`** (el runtime para el que se publica este README) y el conjunto de plugins con más estrellas sondeado el 2026-10-05.
 
 Este plugin **no interfiere** con otros plugins, incluidos los de más estrellas ampliamente instalados:
 
@@ -300,7 +300,7 @@ Evidencia estática: `dsh-plugin-doctor` K10–K13 dan `pass` en todas las compr
 
 | Superficie | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (verificado el 2026-12-12): `engines.dsh >=0.2.3-0 <0.4.0-0`; el alcance predeterminado es `messages + tools`. |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (verificado el 2026-12-18): `engines.dsh >=0.2.3-0 <0.4.0-0`; el alcance predeterminado es `messages + tools`. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Plataformas | Donde corra DSH (host puro, regex sin dependencias; sin mitad de navegador) |
 | Modelo | Modelos de texto totalmente soportados; no requiere capacidades extra del modelo |
