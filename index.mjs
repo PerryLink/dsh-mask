@@ -547,3 +547,14 @@ export {
   nerModeUnsupported,
   scopeUnsupported,
 }
+export {
+  isValidChinaIdCard,
+  isValidLuhn,
+  isValidUscc,
+  shannonEntropy,
+  isAnchoredHighEntropySecret,
+  encryptVaultEntry,
+  decryptVaultEntry,
+  isBaselineRuleOverridable,
+  isOutboundDetokenizeBlocked,
+} from './lib/cn-validators.mjs'
