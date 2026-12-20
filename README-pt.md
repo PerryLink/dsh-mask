@@ -7,7 +7,7 @@
 
 # dsh-mask
 
-Versão atual `0.2.38`.
+Versão atual `0.2.39`.
 
 **Anonimize dados pessoais antes que cheguem ao modelo — o texto simples nunca entra no seu registro de sessão.**
 

@@ -7,7 +7,7 @@
 
 # dsh-mask
 
-Current version `0.2.38`.
+Current version `0.2.39`.
 
 **Anonymize personal data before it reaches the model — the plaintext never enters your session log.**
 
