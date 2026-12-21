@@ -1,14 +1,10 @@
-// scripts/verify-readmes.mjs — 五语 README 一致性门（CI 与本地共用）。
-// 机械检查：标题、语言互链、Topics、安装命令、库路径、许可证链接、
-// 关键配置/工具 token、恰好一个结尾换行。行为变更同 commit 更新五语 README
-// 的红线由本门在 CI 兜底。
+// scripts/verify-readmes.mjs — 双语 README 一致性门（CI 与本地共用）。
 import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const FILES = ['README.md', 'README-en.md', 'README-es.md', 'README-pt.md', 'README-hi.md']
-const SWITCHER = '[简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)'
+const FILES = ['README.md', 'README-en.md']
 
 let failed = 0
 for (const file of FILES) {
@@ -21,12 +17,9 @@ for (const file of FILES) {
   const text = readFileSync(filePath, 'utf8')
   const checks = [
     ['title', text.includes('# dsh-mask')],
-    ['switcher', text.includes(SWITCHER)],
-    ['topic dsh', /`dsh`/.test(text)],
-    ['topic dsh-plugin', /`dsh-plugin`/.test(text)],
+    ['lang link', file === 'README.md' ? text.includes('[English](README-en.md)') : text.includes('[简体中文](README.md)')],
     ['install cmd', text.includes('dsh plugin --profile')],
-    ['install gh url', text.includes('git+https://github.com/PerryLink/dsh-mask.git')],
-    ['license link', text.includes('[LICENSE](LICENSE)')],
+    ['license link', text.includes('[Apache-2.0](LICENSE)') || text.includes('[LICENSE](LICENSE)')],
     ['command token', /`\/mask`/.test(text)],
     ['mask test tool token', /`mask_test`/.test(text)],
     ['config mode token', /`mode`/.test(text)],

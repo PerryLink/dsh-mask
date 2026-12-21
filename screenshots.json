@@ -1,19 +1,5 @@
 [
   {
-    "path": "docs/assets/dsh-mask-hero.png",
-    "kind": "hero",
-    "alt": "dsh-mask terminal output",
-    "caption": "Illustrative mockup: rendered from dsh-mask test run; test suite green.",
-    "illustrative": true
-  },
-  {
-    "path": "docs/assets/dsh-mask-demo.gif",
-    "kind": "demo",
-    "alt": "Animated dsh-mask terminal session",
-    "caption": "Illustrative mockup: The same run, assembled line by line.",
-    "illustrative": true
-  },
-  {
     "path": "docs/assets/dsh-mask-plugins-card-2026-12-13.png",
     "kind": "plugins-card",
     "real": true,

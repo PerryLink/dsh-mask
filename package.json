@@ -1,6 +1,6 @@
 {
   "name": "dsh-mask",
-  "description": "PII masking middleware for DeepSeek Harness: regex-masks phones, emails, ID/bank cards, keys, and opt-in IPs before model calls, keeping the restore table host-side with /mask and mask_test. Mainland-China phone/ID formats; external NER not bundled.",
+  "description": "PII masking middleware for DeepSeek Harness: regex-masks Mainland-China phones and IDs, emails, bank cards, keys, and opt-in IPs before model calls, keeping the restore table host-side with /mask and mask_test.",
   "version": "0.2.39",
   "repository": {
     "type": "git",
@@ -37,6 +37,7 @@
     "CHANGELOG.md",
     "SECURITY.md",
     "LICENSE",
+    "docs/*.md",
     "docs/assets/*",
     "THIRD_PARTY_NOTICES.md",
     "locale/*.json",
@@ -147,10 +148,8 @@
     "check:readmes": "node scripts/verify-readmes.mjs"
   },
   "keywords": [
-    "dsh",
     "dsh-plugin",
     "deepseek-harness",
-    "deepseek",
     "cordis",
     "pii",
     "mask",
