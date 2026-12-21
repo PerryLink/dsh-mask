@@ -80,5 +80,5 @@ test('applying the patch to a web profile does not duplicate loader entry ids', 
   const ids = composed.map((entry) => entry.id).filter(Boolean)
   assert.equal(new Set(ids).size, ids.length, `duplicate loader entry id under web profile: ${ids.join(', ')}`)
   assert.equal(composed.filter((entry) => entry.id === 'storage').length, 1, 'storage must be provided exactly once')
-  assert.ok(ids.includes('mask'), 'the patch must still insert the mask row')
+  assert.ok(ids.includes('perrylink-mask'), 'the patch must still insert the mask row')
 })
