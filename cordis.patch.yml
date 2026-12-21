@@ -12,7 +12,7 @@
 # on a profile without storage, the restore table is memory-only and
 # `persistRestoreTable: true` is a no-op with a one-time warning.
 - insert:
-    - id: mask
+    - id: perrylink-mask
       name: dsh-mask
       config:
         # Master switch; false unregisters the pre-step listener, the /mask

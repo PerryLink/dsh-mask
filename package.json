@@ -1,6 +1,6 @@
 {
   "name": "dsh-mask",
-  "description": "PII masking middleware for DeepSeek Harness: regex-detect and replace phones, emails, ID cards, bank cards, keys, and (opt-in) IPs with placeholders before they reach the model, keep the restore table host-side (memory plus a controlled storage domain, never the session log) with the /mask restore command and the exported RestoreStore seam, and expose /mask status and the mask_test tool. Name and address recognition needs an external NER recognizer, which this pure-host form does not bundle: mode \"regex+ner\" and the person/address entities fail loudly at load. The phone and ID-card detectors match mainland-China formats only.",
+  "description": "PII masking middleware for DeepSeek Harness: regex-masks phones, emails, ID/bank cards, keys, and opt-in IPs before model calls, keeping the restore table host-side with /mask and mask_test. Mainland-China phone/ID formats; external NER not bundled.",
   "version": "0.2.39",
   "repository": {
     "type": "git",
@@ -126,7 +126,7 @@
     "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.4",
     "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
     "@deepseek-ai/schemastery": "3.20.1",
-    "@types/node": "^22.20.5",
+    "@types/node": "^24.0.0",
     "oxlint": "0.18.1",
     "typescript": "^5.9.0",
     "@deepseek-ai/dsh-working-directory": "0.3.0-rc.4",
@@ -159,8 +159,8 @@
     "security"
   ],
   "engines": {
-    "node": "^22.19.0 || >=24.9.0",
-    "dsh": ">=0.2.3-0 <0.4.0-0"
+    "node": ">=24.9.0 <25",
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
   },
   "packageManager": "pnpm@11.7.0",
   "publishConfig": {
