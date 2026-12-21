@@ -1,7 +1,7 @@
 {
   "name": "dsh-mask",
   "description": "PII masking middleware for DeepSeek Harness: regex-masks Mainland-China phones and IDs, emails, bank cards, keys, and opt-in IPs before model calls, keeping the restore table host-side with /mask and mask_test.",
-  "version": "0.2.39",
+  "version": "0.2.40",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/PerryLink/dsh-mask.git"
