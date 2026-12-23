@@ -115,3 +115,27 @@ test('OOXML scanner detects w:del, core.xml metadata, hidden sheet, and blocks X
   assert.equal(xxeReport.blocked, true)
   assert.ok(xxeReport.findings.some((f) => f.ruleId === 'DLP-XXE'))
 })
+
+test('standalone CLI bin/dsh-mask.mjs audits stdin offline, exits 2 on DLP-001, and leaks zero plaintext', async () => {
+  const { spawnSync } = await import('node:child_process')
+  const { fileURLToPath } = await import('node:url')
+  const path = await import('node:path')
+  const cliPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'dsh-mask.mjs')
+
+  const blocked = spawnSync(process.execPath, [cliPath, 'audit', '-', '--json'], {
+    input: '密级：机密★20年\n手机：13800138000',
+    encoding: 'utf8',
+  })
+  assert.equal(blocked.status, 2)
+  assert.equal(blocked.stdout.includes('13800138000'), false)
+  const parsed = JSON.parse(blocked.stdout)
+  assert.equal(parsed.blocked, true)
+  assert.ok(parsed.findings.some((f) => f.ruleId === 'DLP-001'))
+
+  const clean = spawnSync(process.execPath, [cliPath, 'audit', '-', '--json'], {
+    input: '普通公开测试文档，不含敏感字段。',
+    encoding: 'utf8',
+  })
+  assert.equal(clean.status, 0)
+  assert.equal(JSON.parse(clean.stdout).blocked, false)
+})

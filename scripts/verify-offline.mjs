@@ -23,7 +23,12 @@ function scanDir(dir, out = []) {
   return out
 }
 
-const files = [path.join(REPO, 'index.mjs'), ...scanDir(path.join(REPO, 'lib'))]
+const binDir = path.join(REPO, 'bin')
+const files = [
+  path.join(REPO, 'index.mjs'),
+  ...scanDir(path.join(REPO, 'lib')),
+  ...(fs.existsSync(binDir) ? scanDir(binDir) : []),
+]
 const violations = []
 for (const file of files) {
   const src = fs.readFileSync(file, 'utf8')
