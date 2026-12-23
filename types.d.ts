@@ -59,3 +59,41 @@ export interface MaskTestValue {
   distribution: { label: string; count: number }[]
   error?: string
 }
+
+/** 离线本地涉敏审计命中项（零明文泄露）。 */
+export interface AuditFinding {
+  ruleId: string
+  severity: 'error' | 'warn' | 'info'
+  action: 'block' | 'mask' | 'warn'
+  entryPath: string
+  line: number
+  maskedPreview: string
+  fingerprintSha256: string
+  message: string
+  urgentProcedure?: string
+}
+
+/** 离线本地涉敏审计报告。 */
+export interface AuditReport {
+  ok: boolean
+  blocked: boolean
+  stateSecretDetected: boolean
+  disclaimer: string
+  urgentProcedure?: string
+  summary: {
+    totalFindings: number
+    blockCount: number
+    maskCount: number
+    warnCount: number
+    suppressedByBaseline: number
+    suppressedByInlineIgnore: number
+  }
+  findings: AuditFinding[]
+}
+
+/** 仅含指纹哈希的基线结构（绝不存明文，永不豁免 DLP-001）。 */
+export interface AuditBaseline {
+  schema: 'dsh-mask-baseline/v1'
+  note: string
+  hashes: string[]
+}

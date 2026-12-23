@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0] - 2026-12-23
+
+### Added
+
+- Offline local DLP & OOXML side-channel audit engine (`lib/audit.mjs`), host-free `dsh-mask/core` subpath export, `/mask audit` subcommand, and `mask_scan_text` / `mask_scan_file` tools.
+- Non-overridable state-secret mark (`DLP-001`) hard block with《保守国家秘密法》(2024) urgent offline-disconnect & reporting guidance, bounded ZIP/OOXML inspection (`w:del`, `docProps/core.xml`, hidden sheets, speaker notes, XXE guard), hash-only baseline support, and post-mask verification.
+- Dual static + runtime `net-blackhole.mjs` offline proof gate (`scripts/verify-offline.mjs`) and offline audit test suite (`test/audit-offline.test.mjs`).
+
 ## [0.2.37] - 2026-12-15
 
 ### Fixed
@@ -65,14 +73,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 ## [Unreleased]
-
-## [0.3.0] - 2026-12-23
-
-### Added
-
-- Offline local DLP/OOXML audit engine (`lib/audit.mjs`): state-secret hard block with urgent procedure, CN ID/phone/bank-card/USCC checksums, secret and insider-risk detection, baseline suppression, and post-mask verification.
-- `/mask audit <text>`, `mask_scan_text` / `mask_scan_file` tools, and the `dsh-mask/core` export.
-- Static + runtime offline gate (`scripts/verify-offline.mjs` with `scripts/net-blackhole.mjs`).
 
 ## [0.2.41] - 2026-12-23
 
