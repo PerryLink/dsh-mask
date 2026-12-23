@@ -133,12 +133,12 @@ function mount(config = {}) {
   return mock
 }
 
-test('apply registers the /mask command and mask_test tool', () => {
+test('apply registers the /mask command and the mask tools', () => {
   const mock = mount()
   assert.equal(mock.commands.length, 1)
   assert.equal(mock.commands[0].name, 'mask')
-  assert.equal(mock.tools.length, 1)
-  assert.equal(mock.tools[0].name, 'mask_test')
+  assert.equal(mock.tools.length, 3)
+  assert.deepEqual(mock.tools.map((tool) => tool.name), ['mask_test', 'mask_scan_text', 'mask_scan_file'])
 })
 
 test('apply masks PII at agent/pre-step (waterfall delegates via next)', async () => {
@@ -329,6 +329,38 @@ test('mask_test tool masks a snippet and never reveals the original', async () =
   assert.deepEqual(value.distribution, [{ label: 'PHONE', count: 1 }])
 })
 
+test('mask_scan_text tool audits a snippet without echoing the plaintext', async () => {
+  const mock = mount()
+  const tool = mock.tools.find((entry) => entry.name === 'mask_scan_text')
+  assert.ok(tool, 'mask_scan_text must be registered')
+  const phone = '13812345678'
+  const value = await tool.execute({ text: `电话 ${phone}` }, makeExec())
+  assert.equal(value.ok, true)
+  assert.ok(value.findings.some((finding) => finding.ruleId === 'DLP-004'))
+  assert.ok(!JSON.stringify(value).includes(phone))
+  const rendered = tool.output.render({ text: `电话 ${phone}` }, value)
+  assert.ok(rendered[0].text.includes('mask_scan_text'))
+  assert.ok(!rendered[0].text.includes(phone))
+})
+
+test('mask_scan_file tool scans a local text file', async () => {
+  const dir = await tempRestoreDir()
+  const file = path.join(dir, 'sample.txt')
+  await writeFile(file, '电话 13812345678')
+  try {
+    const mock = mount()
+    const tool = mock.tools.find((entry) => entry.name === 'mask_scan_file')
+    assert.ok(tool, 'mask_scan_file must be registered')
+    const value = await tool.execute({ filePath: file }, makeExec())
+    assert.equal(value.fileType, 'text')
+    assert.equal(value.fileName, 'sample.txt')
+    assert.ok(value.findings.some((finding) => finding.ruleId === 'DLP-004'))
+    assert.ok(!JSON.stringify(value).includes('13812345678'))
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
 test('disabled plugin registers nothing', () => {
   const mock = mount({ enabled: false })
   assert.equal(mock.commands.length, 0)
@@ -343,8 +375,8 @@ test('apply mounts without storageDomain and degrades to a memory-only restore t
   apply(mock.ctx, { restoreDir }) // persistRestoreTable 默认 true，缺失领域时视为 no-op。
   assert.equal(mock.commands.length, 1)
   assert.equal(mock.commands[0].name, 'mask')
-  assert.equal(mock.tools.length, 1)
-  assert.equal(mock.tools[0].name, 'mask_test')
+  assert.equal(mock.tools.length, 3)
+  assert.deepEqual(mock.tools.map((tool) => tool.name), ['mask_test', 'mask_scan_text', 'mask_scan_file'])
 
   const session = makeSession({ id: 's1' })
   const agent = makeAgent(session)

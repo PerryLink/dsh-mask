@@ -62,6 +62,8 @@ dsh plugin --profile web add dsh-mask
 - **模型边界自动脱敏**：拦截 `agent/pre-step`（及可选 `tools/post-execute`），将敏感实体重写为带编号占位符后再落盘和送给模型。
 - **主机侧受控恢复表**：`占位符 → 原文` 映射仅驻留内存与受控 `dsh_mask` 存储域（支持按会话 `maxRestoreEntriesPerSession` 与全局 `maxSessions` 有界淘汰），会话日志与 `mask/applied` 审计事件均不含明文。
 - **安全文件还原**：`/mask restore <text>` 将还原结果写入 `0700` 目录下的 `0600` 单会话文件，避免明文回流到对话历史。
+- **本地离线涉敏自检与 OOXML 旁路扫描**：新增 `dsh-mask/core`、`/mask audit`、`mask_scan_text` 与 `mask_scan_file`，支持身份证/银行卡/统一社会信用代码校验位验真、国家秘密标识（`绝密/机密/秘密★`）不可豁免硬阻断与《保守国家秘密法》断网+上报提示、DOCX/XLSX/PPTX 修订删除/元数据/隐藏表/演讲者备注与 XXE 前置阻断，以及零二次泄露脱敏预览和哈希基线。
+- **双门禁离线证明**：通过 `node scripts/verify-offline.mjs`（静态导入扫描 + 运行时 `net-blackhole.mjs` 网络黑洞）验证零外联。
 - **可复现正则基准**：仓库自带 `benchmark/RESULTS.md`（108 个合成样本，phone/email/id-card/bank-card/key F1 为 `1.000`，可选 ip 为 `0.833`），可通过 `node benchmark/run.mjs` 直接复现。
 
 ## 工作原理
@@ -78,8 +80,11 @@ dsh plugin --profile web add dsh-mask
 |---|---|---|---|
 | `/mask status` | 斜杠命令 | 永不 | 查看当前会话启用状态、累计替换数与类型分布 |
 | `/mask on` / `/mask off` | 斜杠命令 | 永不 | 运行时切换当前会话的脱敏开关（不影响其他会话） |
+| `/mask audit <text>` | 斜杠命令 | 永不（仅脱敏预览） | 本地离线涉敏自检，检出国家秘密标识硬阻断并提示处置流程 |
 | `/mask restore <text>` | 斜杠命令 | 仅写入 `0600` 文件 | 按当前会话恢复表还原占位符并交付受控文件路径 |
 | `mask_test` | 模型工具 | 永不 | 对输入文本试跑脱敏规则，返回占位符结果与命中统计 |
+| `mask_scan_text` | 模型工具 | 永不（仅脱敏预览） | 本地离线涉敏文本审计（含校验位验真、内幕词近邻与脱敏后复检） |
+| `mask_scan_file` | 模型工具 | 永不（仅脱敏预览） | 本地离线文件与 OOXML（`.docx`/`.xlsx`/`.pptx`）旁路审计 |
 
 ## 配置
 

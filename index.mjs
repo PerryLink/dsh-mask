@@ -35,6 +35,8 @@ import {
   REGEX_ENTITIES,
   SCOPES,
   SESSION_EVENTS,
+  TOOL_MASK_SCAN_FILE,
+  TOOL_MASK_SCAN_TEXT,
   TOOL_MASK_TEST,
 } from './lib/constants.mjs'
 import { badConfig, messageOf, nerModeUnsupported, nerUnsupported, scopeUnsupported } from './lib/errors.mjs'
@@ -45,6 +47,7 @@ import { RestoreStore } from './lib/store.mjs'
 import { dshMaskDomainSpec } from './lib/domain.mjs'
 import { deliverPlaintext, resolveRestoreDir } from './lib/deliver.mjs'
 import { redactText } from './lib/sanitize.mjs'
+import { scanFile, scanText, verifyPostMask, createBaseline, STATE_SECRET_WARNING } from './lib/audit.mjs'
 
 export const name = PLUGIN_NAME
 
@@ -192,10 +195,11 @@ export function resolveConfig(config = {}) {
 
 /** /mask 命令帮助文案。 */
 const HELP_TEXT = [
-  'mask: usage — /mask [status | on | off | restore <text> | help]',
+  'mask: usage — /mask [status | on | off | audit <text> | restore <text> | help]',
   '  status   show masking state: enabled, total replaced, type distribution (default)',
   '  on       enable masking at runtime (config.enabled is the persistent switch)',
   '  off      disable masking at runtime',
+  '  audit    run offline local DLP self-check on <text> (zero plaintext echo; hard-blocks state secret marks)',
   '  restore  unmap placeholders in <text> back to the values stored for this session and',
   '           deliver the plaintext as a file — never in this result text or the session log',
 ].join('\n')
@@ -259,6 +263,28 @@ export function renderMaskTest(value) {
 }
 
 /**
+ * 审计报告渲染（纯函数）：只输出脱敏预览、指纹与计数，绝不回显原文。
+ * @param {object} report - scanText/scanFile 的结构化结果。
+ * @param {string} [heading] - 首行标题前缀。
+ * @returns {string} 渲染文本。
+ */
+export function renderAuditReport(report, heading = 'mask audit') {
+  const summary = report.summary ?? {}
+  const findings = report.findings ?? []
+  const lines = [
+    `${heading}: ${report.blocked ? 'BLOCKED' : 'OK'} (findings=${summary.totalFindings ?? 0}, block=${summary.blockCount ?? 0}, mask=${summary.maskCount ?? 0}, warn=${summary.warnCount ?? 0})`,
+    `  disclaimer: ${report.disclaimer ?? ''}`,
+  ]
+  if (report.note) lines.push(`  note: ${report.note}`)
+  if (report.urgentProcedure) lines.push(`  ${report.urgentProcedure}`)
+  for (const f of findings.slice(0, 20)) {
+    lines.push(`  - [${f.ruleId}/${f.action}] L${f.line} ${f.maskedPreview}: ${f.message}`)
+  }
+  if (findings.length > 20) lines.push(`  ... (${findings.length - 20} more findings)`)
+  return lines.join('\n')
+}
+
+/**
  * mask_test 工具定义：试跑一段文本看替换效果；绝不回显原文。
  * @param {string[]} entities - 启用的实体类型。
  * @param {number} maxEntries - 单次 stripper 条目上限。
@@ -312,6 +338,137 @@ export function makeMaskTestTool(entities, maxEntries) {
       } catch (error) {
         return { ok: false, masked: '', replaced: 0, distribution: [], error: messageOf(error) }
       }
+    },
+  })
+}
+
+export function makeMaskScanTextTool() {
+  return defineTool({
+    name: TOOL_MASK_SCAN_TEXT,
+    description: 'Run offline local DLP self-check on text (state secret marks, CN ID/bank/phone/USCC checksums, secrets, CN name co-occurrence, insider proximity). Never echoes plaintext.',
+    parameters: {
+      text: { type: 'string', required: true, description: 'Text to scan locally without network access.' },
+      allowSyntheticFixtures: { type: 'boolean', description: 'Optional flag to skip synthetic ID fixture hits.' },
+    },
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          ok: { type: 'boolean', required: true },
+          blocked: { type: 'boolean', required: true },
+          stateSecretDetected: { type: 'boolean', required: true },
+          disclaimer: { type: 'string', required: true },
+          urgentProcedure: { type: 'string' },
+          summary: {
+            type: 'object',
+            required: true,
+            additionalProperties: false,
+            properties: {
+              totalFindings: { type: 'integer' },
+              blockCount: { type: 'integer' },
+              maskCount: { type: 'integer' },
+              warnCount: { type: 'integer' },
+              suppressedByBaseline: { type: 'integer' },
+              suppressedByInlineIgnore: { type: 'integer' },
+            },
+          },
+          findings: {
+            type: 'array',
+            required: true,
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              properties: {
+                ruleId: { type: 'string' },
+                severity: { type: 'string', enum: ['error', 'warn', 'info'] },
+                action: { type: 'string', enum: ['block', 'mask', 'warn'] },
+                entryPath: { type: 'string' },
+                line: { type: 'integer' },
+                maskedPreview: { type: 'string' },
+                fingerprintSha256: { type: 'string' },
+                message: { type: 'string' },
+                urgentProcedure: { type: 'string' },
+              },
+            },
+          },
+        },
+      },
+      render(_args, value) {
+        return [{ type: 'text', text: renderAuditReport(value, 'mask_scan_text') }]
+      },
+    },
+    async execute(args, exec) {
+      exec.signal?.throwIfAborted()
+      return scanText(args.text, { allowSyntheticFixtures: args.allowSyntheticFixtures === true })
+    },
+  })
+}
+
+export function makeMaskScanFileTool() {
+  return defineTool({
+    name: TOOL_MASK_SCAN_FILE,
+    description: 'Run offline local DLP self-check on a local text or OOXML (.docx/.xlsx/.pptx) file, inspecting tracked deletions, metadata, hidden sheets, and speaker notes without network access.',
+    parameters: {
+      filePath: { type: 'string', required: true, description: 'Local path to the file to scan offline.' },
+    },
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          ok: { type: 'boolean', required: true },
+          blocked: { type: 'boolean', required: true },
+          stateSecretDetected: { type: 'boolean', required: true },
+          disclaimer: { type: 'string', required: true },
+          urgentProcedure: { type: 'string' },
+          summary: {
+            type: 'object',
+            required: true,
+            additionalProperties: false,
+            properties: {
+              totalFindings: { type: 'integer' },
+              blockCount: { type: 'integer' },
+              maskCount: { type: 'integer' },
+              warnCount: { type: 'integer' },
+              suppressedByBaseline: { type: 'integer' },
+              suppressedByInlineIgnore: { type: 'integer' },
+            },
+          },
+          findings: {
+            type: 'array',
+            required: true,
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              properties: {
+                ruleId: { type: 'string' },
+                severity: { type: 'string', enum: ['error', 'warn', 'info'] },
+                action: { type: 'string', enum: ['block', 'mask', 'warn'] },
+                entryPath: { type: 'string' },
+                line: { type: 'integer' },
+                maskedPreview: { type: 'string' },
+                fingerprintSha256: { type: 'string' },
+                message: { type: 'string' },
+                urgentProcedure: { type: 'string' },
+              },
+            },
+          },
+          fileType: { type: 'string', required: true },
+          fileName: { type: 'string', required: true },
+          note: { type: 'string' },
+        },
+      },
+      render(_args, value) {
+        const heading = value.fileName === undefined
+          ? 'mask_scan_file'
+          : `mask_scan_file: ${value.fileName} (${value.fileType ?? 'unknown'})`
+        return [{ type: 'text', text: renderAuditReport(value, heading) }]
+      },
+    },
+    async execute(args, exec) {
+      exec.signal?.throwIfAborted()
+      return scanFile(args.filePath)
     },
   })
 }
@@ -467,8 +624,16 @@ export function apply(ctx, config = {}) {
     const [action, ...rest] = input.split(/\s+/u)
     const actionKey = (action || 'status').toLowerCase()
     try {
-      if (actionKey === 'help' || !['status', 'on', 'off', 'restore'].includes(actionKey)) {
+      if (actionKey === 'help' || !['status', 'on', 'off', 'audit', 'restore'].includes(actionKey)) {
         return { kind: 'success', text: HELP_TEXT }
+      }
+      if (actionKey === 'audit') {
+        const snippet = rest.join(' ')
+        if (snippet === '') {
+          return { kind: 'error', text: 'mask: audit requires text, e.g. /mask audit <text>' }
+        }
+        const report = scanText(snippet)
+        return { kind: report.blocked ? 'error' : 'success', text: renderAuditReport(report) }
       }
       if (actionKey === 'on') {
         if (sessionId === undefined || sessionId === null || sessionId === '') {
@@ -526,10 +691,12 @@ export function apply(ctx, config = {}) {
     }
   }
 
-  // --- mask_test 模型工具（Consumer；tools 服务存在时才注册，随 fiber 卸载撤销）。
+  // --- mask_test + mask_scan_text + mask_scan_file 模型工具（Consumer；tools 服务存在时才注册）。
   if (resolved.registerTools) {
     ctx.inject(['tools'], (toolCtx) => {
       toolCtx.tools.register(makeMaskTestTool(resolved.entities, resolved.maxRestoreEntriesPerSession))
+      toolCtx.tools.register(makeMaskScanTextTool())
+      toolCtx.tools.register(makeMaskScanFileTool())
     })
   }
 }
@@ -546,6 +713,11 @@ export {
   nerUnsupported,
   nerModeUnsupported,
   scopeUnsupported,
+  scanText,
+  scanFile,
+  verifyPostMask,
+  createBaseline,
+  STATE_SECRET_WARNING,
 }
 export {
   isValidChinaIdCard,

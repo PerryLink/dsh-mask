@@ -62,6 +62,8 @@ Restored plaintext is written to a `0600` file on disk; only the file path and p
 - **Model-Boundary Masking**: Intercepts `agent/pre-step` (and optionally `tools/post-execute`) so only placeholder text is persisted or sent to the LLM.
 - **Host-Side Controlled Restore Table**: Stores `placeholder → plaintext` mappings in memory and the `dsh_mask` storage domain (bounded by `maxRestoreEntriesPerSession` and `maxSessions`); `mask/applied` audit events log only counts and entity types.
 - **Safe File Delivery**: `/mask restore <text>` delivers unmapped plaintext into a single per-session `0600` file inside a `0700` directory, keeping plaintext out of chat transcripts.
+- **Offline Local DLP Self-Check & OOXML Side-Channel Scan**: Ships `dsh-mask/core`, `/mask audit`, `mask_scan_text`, and `mask_scan_file` with checksum-verified CN ID/bank/USCC detection, non-overridable state-secret mark (`DLP-001`) hard-blocking, bounded OOXML (`w:del`, `docProps/core.xml`, hidden sheets, speaker notes, XXE guard) inspection, hash-only baselines, and post-mask verification.
+- **Dual Offline Proof Gate**: `node scripts/verify-offline.mjs` enforces both static import scanning and a runtime `net-blackhole.mjs` hook.
 - **Reproducible Regex Benchmark**: Ships `benchmark/RESULTS.md` (108 synthetic samples; F1 `1.000` on phone/email/id-card/bank-card/key and `0.833` on opt-in IP), reproducible via `node benchmark/run.mjs`.
 
 ## How It Works
@@ -78,8 +80,11 @@ Restored plaintext is written to a `0600` file on disk; only the file path and p
 |---|---|---|---|
 | `/mask status` | Slash command | Never | Show enabled state, replacement total, and entity distribution |
 | `/mask on` / `/mask off` | Slash command | Never | Toggle masking at runtime for the current session only |
+| `/mask audit <text>` | Slash command | Never (redacted preview) | Offline local DLP self-check with state-secret hard block |
 | `/mask restore <text>` | Slash command | `0600` file only | Unmap placeholders into a controlled per-session file and return its path |
 | `mask_test` | Model tool | Never | Dry-run masking on a snippet and return placeholder output plus counts |
+| `mask_scan_text` | Model tool | Never (redacted preview) | Offline text DLP audit with checksum validators and hash baselines |
+| `mask_scan_file` | Model tool | Never (redacted preview) | Offline text & OOXML (`.docx`/`.xlsx`/`.pptx`) side-channel audit |
 
 ## Configuration
 

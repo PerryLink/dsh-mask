@@ -66,6 +66,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
+### Added
+
+- Offline local DLP/OOXML audit engine (`lib/audit.mjs`): state-secret hard block with urgent procedure, CN ID/phone/bank-card/USCC checksums, secret and insider-risk detection, baseline suppression, and post-mask verification.
+- `/mask audit <text>`, `mask_scan_text` / `mask_scan_file` tools, and the `dsh-mask/core` export.
+- Static + runtime offline gate (`scripts/verify-offline.mjs` with `scripts/net-blackhole.mjs`).
+
 ## [0.2.41] - 2026-12-23
 
 - Maintenance release: sync the latest repository state, metadata and documentation.
