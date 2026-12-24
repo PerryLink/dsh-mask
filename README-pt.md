@@ -10,7 +10,7 @@
 *Middleware de mascaramento de PII para o DeepSeek Harness: mascara por regex telefones e documentos de identidade da China continental, e-mails, cartões bancários, chaves e IPs opcionais antes das chamadas ao modelo, mantendo a tabela de restauração no host com `/mask` e `mask_test`.*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` (verificado `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · Plugin comunitário, sem afiliação com a DeepSeek · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | Português | [हिन्दी](README-hi.md)
+DSH `>=0.4.0-alpha.1 <0.5.0-0` (verificado `v0.4.0-alpha.1`) · Node `>=24.9.0 <25` · Apache-2.0 · Plugin comunitário, sem afiliação com a DeepSeek · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | Português | [हिन्दी](README-hi.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -103,7 +103,7 @@ A tabela abaixo lista as 6 configurações mais comuns. Veja [docs/configuration
 
 ## Compatibilidade
 
-- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.4.0-0`.
+- **DeepSeek Harness**: `>=0.4.0-alpha.1 <0.5.0-0`.
 - **Node.js**: `>=24.9.0 <25`.
 - **Cordis / Schemastery**: `@deepseek-ai/cordis ^4.0.5 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5 || ~3.20.0-alpha.3`.
 - **ESM puro**: Zero etapa de build e zero addons nativos; roda em Linux, macOS e Windows.
