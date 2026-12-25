@@ -9,6 +9,9 @@
 **Anonymize personal data at the model boundary — keep the restore table exclusively on your host.**
 *PII masking middleware for DeepSeek Harness: regex-masks Mainland-China phones and IDs, emails, bank cards, keys, and opt-in IPs before model calls, keeping the restore table host-side with `/mask` and `mask_test`.*
 
+> **Dual-Axis Privacy Notice**: `Axis 1 Execution Isolation: Plugin Local-Only (zero plugin egress)` × `Axis 2 E2E Data Boundary: Egress: Unknown (Host-Managed)` (whether session/tool text leaves the machine depends on the DSH host model endpoint; not an `E2E-Airgapped` guarantee).  
+> **Masking Boundary**: **Structured regex PII masking only** (phone, email, ID card, bank card, key, opt-in IP). **Personal names, medical diagnoses, and street addresses in free text are NOT masked.**
+
 <!-- automd:compat -->
 DSH `>=0.4.0-alpha.1 <0.5.0-0` (verified `v0.4.0-alpha.1`) · Node `>=24.9.0 <25` · Apache-2.0 · Community plugin, unaffiliated with DeepSeek · [简体中文](README.md) | English
 <!-- /automd:compat -->

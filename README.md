@@ -9,6 +9,9 @@
 **在个人数据抵达模型之前完成脱敏——恢复表只留在你自己的机器上。**
 *PII masking middleware for DeepSeek Harness: regex-masks Mainland-China phones and IDs, emails, bank cards, keys, and opt-in IPs before model calls, keeping the restore table host-side with `/mask` and `mask_test`.*
 
+> **隐私双轴声明**：`轴1 执行隔离：Plugin Local-Only（插件零外联）` × `轴2 端到端数据边界：Egress: Unknown (Host-Managed)`（端到端是否出境取决于 DSH 宿主机所接模型端点）。  
+> **脱敏边界明示**：当前仅提供**结构化 PII 正则脱敏**（手机号、邮箱、身份证、银行卡、密钥、可选 IP）；自由文本中的**姓名、诊断、地址未脱敏**，请勿视为端到端全量匿名化或 `E2E-Airgapped`。
+
 <!-- automd:compat -->
 DSH `>=0.4.0-alpha.1 <0.5.0-0`（已验证 `v0.4.0-alpha.1`） · Node `>=24.9.0 <25` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README-en.md)
 <!-- /automd:compat -->
@@ -101,8 +104,8 @@ dsh plugin --profile web add dsh-mask
 
 ## 安全边界、权限与已知限制
 
-- **纯本地零外网**：声明 `network:none`、`credentials:none`、`filesystem:read/write`、`storage-domain:read/write`、`session-log:read`。详情见 [SECURITY.md](SECURITY.md)。
-- **正则适用范围**：`phone` 与 `id-card` 规则面向中国大陆手机号与身份证格式，仅做形状匹配不验校验位；未内置外部 NER 模型，不识别自由文本中的人名（`person`）与地址（`address`）。
+- **执行隔离与端到端边界**：插件本身零外联（`network:none`、`credentials:none`、`filesystem:read/write`、`storage-domain:read/write`、`session-log:read`），但端到端数据边界为 `Egress: Unknown (Host-Managed)`，取决于宿主机模型配置，不构成 `E2E-Airgapped` 自证。详情见 [SECURITY.md](SECURITY.md)。
+- **脱敏边界（仅结构化 PII 正则脱敏）**：仅覆盖中国大陆手机号、邮箱、身份证、银行卡、密钥与可选 IP；**姓名、诊断、地址未脱敏**（未内置外部 NER 模型，不识别自由文本人名、病历诊断与详细住址）。
 - **无 storage 栈降级**：在未组合 `storageDomain` 的 bare profile 上插件仍正常遮罩，但恢复表自动降级为仅内存（重启后清空）并输出一次性可见告警。
 - **共享事件直通**：所有共享钩子均通过 `next()` 委托，不短路其他插件链条。
 

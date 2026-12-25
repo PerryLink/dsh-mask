@@ -293,9 +293,9 @@ export function renderAuditReport(report, heading = 'mask audit') {
 export function makeMaskTestTool(entities, maxEntries) {
   return defineTool({
     name: TOOL_MASK_TEST,
-    description: 'Mask a snippet of text through the PII detector and report the placeholder result plus the replacement count and type distribution. It never returns the original values.',
+    description: 'Mask a snippet of text through the structured regex PII detector (phone, email, ID card, bank card, key, opt-in IP) and report the placeholder result plus replacement count and type distribution. Structured PII regex only: free-text personal names, medical diagnoses, and street addresses are NOT masked. Never returns original values.',
     parameters: {
-      text: { type: 'string', required: true, description: 'The text to run through the PII masker. Detected PII (phone, email, ID card, bank card, key, IP, as configured) is replaced with <TYPE_N> placeholders.' },
+      text: { type: 'string', required: true, description: 'The text to run through the structured regex PII masker (phone, email, ID card, bank card, key, opt-in IP). Free-text names, diagnoses, and addresses are not masked.' },
     },
     output: {
       schema: {
