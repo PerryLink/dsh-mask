@@ -10,7 +10,7 @@
 *DeepSeek Harness के लिए PII मास्किंग मिडलवेयर: मॉडल कॉल से पहले मुख्यभूमि चीन के फ़ोन और ID, ईमेल, बैंक कार्ड, कुंजियों और ऑप्ट-इन IP को रेजेक्स से मास्क करता है, और `/mask` व `mask_test` के साथ रिस्टोर तालिका को होस्ट-साइड रखता है।*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` (सत्यापित `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · कम्युनिटी प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | [Português](README-pt.md) | हिन्दी
+DSH `>=0.3.0-rc.4 <0.5.0-0` (सत्यापित `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · कम्युनिटी प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | [Português](README-pt.md) | हिन्दी
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -103,7 +103,7 @@ dsh plugin --profile web add dsh-mask
 
 ## संगतता
 
-- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.4.0-0`।
+- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.5.0-0`।
 - **Node.js**: `>=24.9.0 <25`।
 - **Cordis / Schemastery**: `@deepseek-ai/cordis ^4.0.5 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5 || ~3.20.0-alpha.3`।
 - **शुद्ध ESM**: शून्य बिल्ड चरण और शून्य नेटिव ऐडऑन; Linux, macOS, और Windows पर चलता है।

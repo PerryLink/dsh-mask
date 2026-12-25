@@ -10,7 +10,7 @@
 *PII masking middleware for DeepSeek Harness: regex-masks Mainland-China phones and IDs, emails, bank cards, keys, and opt-in IPs before model calls, keeping the restore table host-side with `/mask` and `mask_test`.*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0`（已验证 `v0.3.0-rc.4`） · Node `>=24.9.0 <25` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README-en.md)
+DSH `>=0.3.0-rc.4 <0.5.0-0`（已验证 `v0.3.0-rc.4`） · Node `>=24.9.0 <25` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README-en.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -108,7 +108,7 @@ dsh plugin --profile web add dsh-mask
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.3.0-rc.4 <0.4.0-0`。
+- **DeepSeek Harness**：`>=0.3.0-rc.4 <0.5.0-0`。
 - **Node.js**：`>=24.9.0 <25`。
 - **Cordis / Schemastery**：`@deepseek-ai/cordis ^4.0.5 || ~4.2.0-alpha.3`、`@deepseek-ai/schemastery ^3.18.5 || ~3.20.0-alpha.3`。
 - **纯 ESM**：无构建步骤、零原生编译依赖，支持 Linux、macOS 与 Windows。
