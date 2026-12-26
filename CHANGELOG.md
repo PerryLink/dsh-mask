@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.2] - 2026-12-26
+
+### Changed
+
+- chore: align DSH 0.4.x / Cordis 4.x compatibility notes and Windows test fixes.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added
