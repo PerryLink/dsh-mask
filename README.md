@@ -53,6 +53,8 @@ dsh plugin --profile web add dsh-mask
 
 ### 3. 查看统计与显式还原
 
+> **前 5 分钟无焦虑验活卡**：① 默认开箱即用，仅在本地正则脱敏手机号/邮箱/身份证/银行卡/密钥；② 首次验活可直接输入 `/mask status` 或让模型调用 `mask_test` 试跑一条虚构手机号；③ **两个常见避坑**：请勿把 `mode` 设为 `regex+ner`（无内置 NER，加载时会直接报错失败）；若运行在无持久化存储的裸 profile 下，恢复表会静默退化为仅内存保存（重启即清空）。
+
 ```text
 > /mask status
 > /mask restore <PHONE_1>

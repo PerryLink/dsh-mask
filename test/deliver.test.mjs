@@ -93,7 +93,7 @@ test('deliverPlaintext refuses a symlinked restoreDir (fail closed)', async (t) 
   const real = path.join(root, 'real')
   const link = path.join(root, 'link')
   try {
-    await symlink(real, link, 'dir')
+    await symlink(real, link, process.platform === 'win32' ? 'junction' : 'dir')
   } catch (error) {
     t.diagnostic(`symlink unsupported here (${error.code}); skipping`)
     await rm(root, { recursive: true, force: true })

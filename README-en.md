@@ -60,6 +60,11 @@ Works out of the box; to include IPs or mask tool outputs as well:
 
 Restored plaintext is written to a `0600` file on disk; only the file path and placeholder names appear in command output and session logs.
 
+> **First-5-Minute Verification**:
+> - **Quick check**: Run `/mask status` in chat, or ask the model to call `mask_test` on a synthetic phone/email string to verify `<PHONE_1>` placeholder substitution.
+> - **Persistence note**: In bare profiles without persistent storage configured, the restore table lives in host memory only and clears on restart.
+> - **Masking scope**: Uses pure structured regex only (no NER model) — free-text personal names, diagnoses, and street addresses are not masked.
+
 ## Core Capabilities
 
 - **Model-Boundary Masking**: Intercepts `agent/pre-step` (and optionally `tools/post-execute`) so only placeholder text is persisted or sent to the LLM.
