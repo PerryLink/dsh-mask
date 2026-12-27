@@ -13,7 +13,7 @@
 > **Masking Boundary**: **Structured regex PII masking only** (phone, email, ID card, bank card, key, opt-in IP). **Personal names, medical diagnoses, and street addresses in free text are NOT masked.**
 
 <!-- automd:compat -->
-DSH `>=0.4.0-alpha.1 <0.5.0-0` (verified `v0.4.0-alpha.1`) · Node `>=24.9.0 <25` · Apache-2.0 · Community plugin, unaffiliated with DeepSeek · [简体中文](README.md) | English
+DSH `>=0.4.0-rc.1 <0.5.0-0` (verified `v0.4.0-rc.1`) · Node `>=24.9.0 <25` · Apache-2.0 · Community plugin, unaffiliated with DeepSeek · [简体中文](README.md) | English
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -116,7 +116,7 @@ The table below lists the 6 most common settings. See [docs/configuration.md](do
 
 ## Compatibility
 
-- **DeepSeek Harness**: `>=0.4.0-alpha.1 <0.5.0-0`.
+- **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0`.
 - **Node.js**: `>=24.9.0 <25`.
 - **Cordis / Schemastery**: `@deepseek-ai/cordis ^4.0.5 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5 || ~3.20.0-alpha.3`.
 - **Pure ESM**: Zero build step and zero native addons; runs on Linux, macOS, and Windows.

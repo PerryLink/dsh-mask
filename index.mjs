@@ -528,9 +528,18 @@ export function apply(ctx, config = {}) {
       ? true
       : !runtimeDisabled.has(String(sessionId))
 
+  const fiber = ctx?.fiber
+  const trackPersist = (sessionId) => {
+    const p = store.persist(sessionId)
+    if (typeof fiber?.task === 'function' && p && typeof p.then === 'function') {
+      fiber.task(p)
+    }
+  }
+
   // --- agent/pre-step 遮罩（waterfall：先 next() 取下游决策，再遮罩其消息）。
   if (resolved.scope.includes(SCOPES.MESSAGES)) {
     ctx.on('agent/pre-step', async ({ agent, messages }, next) => {
+      if (fiber?.signal?.aborted) return next()
       const sessionId = agent?.session?.id
       if (!isRuntimeEnabled(sessionId)) return next()
       const decision = await next()
@@ -546,7 +555,7 @@ export function apply(ctx, config = {}) {
         const delta = count - (before.distribution[label] ?? 0)
         if (delta > 0) distribution[label] = delta
       }
-      void store.persist(sessionId)
+      trackPersist(sessionId)
       maybeAppendSessionEvent(agent.session, SESSION_EVENTS.APPLIED, {
         sessionId,
         replaced,
@@ -561,6 +570,7 @@ export function apply(ctx, config = {}) {
   // 作用域落在结果这一可改写的模型可见面（见 ARCHITECTURE.md）。
   if (resolved.scope.includes(SCOPES.TOOLS)) {
     ctx.on('tools/post-execute', async (exec, result, next) => {
+      if (fiber?.signal?.aborted) return next()
       const sessionId = exec?.agent?.session?.id
       if (!isRuntimeEnabled(sessionId)) return next()
       const decision = await next()
@@ -576,7 +586,7 @@ export function apply(ctx, config = {}) {
         const delta = count - (before.distribution[label] ?? 0)
         if (delta > 0) distribution[label] = delta
       }
-      void store.persist(sessionId)
+      trackPersist(sessionId)
       maybeAppendSessionEvent(exec.agent?.session, SESSION_EVENTS.APPLIED, {
         sessionId,
         replaced,

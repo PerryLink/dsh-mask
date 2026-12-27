@@ -52,7 +52,10 @@
     "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
-    }
+    },
+    "capabilities": [
+      "tools:register"
+    ]
   },
   "dshWorkshop": {
     "schema": "omdsh-workshop-package/v1",
@@ -162,13 +165,15 @@
     "mask",
     "privacy",
     "anonymization",
-    "security"
+    "security",
+    "dsh",
+    "perrylink"
   ],
   "engines": {
     "node": ">=24.9.0 <25",
     "dsh": ">=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0"
   },
-  "packageManager": "pnpm@11.7.0",
+  "packageManager": "pnpm@11.28.5",
   "publishConfig": {
     "access": "public"
   },

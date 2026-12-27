@@ -13,7 +13,7 @@
 > **脱敏边界明示**：当前仅提供**结构化 PII 正则脱敏**（手机号、邮箱、身份证、银行卡、密钥、可选 IP）；自由文本中的**姓名、诊断、地址未脱敏**，请勿视为端到端全量匿名化或 `E2E-Airgapped`。
 
 <!-- automd:compat -->
-DSH `>=0.4.0-alpha.1 <0.5.0-0`（已验证 `v0.4.0-alpha.1`） · Node `>=24.9.0 <25` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README-en.md)
+DSH `>=0.4.0-rc.1 <0.5.0-0`（已验证 `v0.4.0-rc.1`） · Node `>=24.9.0 <25` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README-en.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -61,6 +61,11 @@ dsh plugin --profile web add dsh-mask
 ```
 
 还原后的原文会写入 `0600` 权限的受控文件，命令结果与会话日志中只保留文件路径与占位符名称。
+
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
 
 ## 核心能力
 
@@ -113,7 +118,7 @@ dsh plugin --profile web add dsh-mask
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.4.0-alpha.1 <0.5.0-0`。
+- **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`。
 - **Node.js**：`>=24.9.0 <25`。
 - **Cordis / Schemastery**：`@deepseek-ai/cordis ^4.0.5 || ~4.2.0-alpha.3`、`@deepseek-ai/schemastery ^3.18.5 || ~3.20.0-alpha.3`。
 - **纯 ESM**：无构建步骤、零原生编译依赖，支持 Linux、macOS 与 Windows。
