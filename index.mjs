@@ -528,7 +528,7 @@ export function apply(ctx, config = {}) {
       ? true
       : !runtimeDisabled.has(String(sessionId))
 
-  const fiber = ctx?.fiber
+  const fiber = /** @type {any} */ (ctx?.fiber)
   const trackPersist = (sessionId) => {
     const p = store.persist(sessionId)
     if (typeof fiber?.task === 'function' && p && typeof p.then === 'function') {
