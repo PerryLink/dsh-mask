@@ -119,6 +119,7 @@ The table below lists the 6 most common settings. See [docs/configuration.md](do
 - **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0`.
 - **Node.js**: `>=24.9.0 <25 || >=26.13.1`.
 - **Cordis / Schemastery**: `@deepseek-ai/cordis ^4.0.5 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5 || ~3.20.0-alpha.3`.
+- On Cordis 4.3.0, the plugin tracks restore table writes through a `Fiber.task` callback after masking messages or tool results. Writes remain asynchronous on older versions without this method.
 - **Pure ESM**: Zero build step and zero native addons; runs on Linux, macOS, and Windows.
 
 ## Extensions & Advanced Usage

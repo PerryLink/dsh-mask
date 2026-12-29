@@ -530,10 +530,12 @@ export function apply(ctx, config = {}) {
 
   const fiber = /** @type {any} */ (ctx?.fiber)
   const trackPersist = (sessionId) => {
-    const p = store.persist(sessionId)
-    if (typeof fiber?.task === 'function' && p && typeof p.then === 'function') {
-      fiber.task(p)
-    }
+    // Cordis 4.3 的 task 接收回调。复用已启动的写入，旧版或已卸载的 fiber 不登记任务。
+    const pending = store.persist(sessionId)
+    const tracked = typeof fiber?.task === 'function' && !fiber.signal?.aborted
+      ? fiber.task(() => pending)
+      : pending
+    void tracked.catch(() => warn('restore table persistence failed'))
   }
 
   // --- agent/pre-step 遮罩（waterfall：先 next() 取下游决策，再遮罩其消息）。

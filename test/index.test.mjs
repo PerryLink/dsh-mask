@@ -10,6 +10,7 @@ import { apply, resolveConfig, Config, renderRestore } from '../index.mjs'
 import { makeEventGate, maybeAppendSessionEvent } from '../lib/gate.mjs'
 import { SESSION_EVENTS } from '../lib/constants.mjs'
 import { restoreFilePath } from '../lib/deliver.mjs'
+import { RestoreStore } from '../lib/store.mjs'
 import { createMockCtx, makeSession, makeAgent, makeTextMessage, makeExec } from './helpers/mock-ctx.mjs'
 
 /** 每次交付用例都用自己的临时 restoreDir，绝不在真实临时目录里留明文。 */
@@ -155,6 +156,52 @@ test('apply masks PII at agent/pre-step (waterfall delegates via next)', async (
   assert.ok(text.includes('<EMAIL_1>'))
   // 当前 T 门仍关闭（probe 返回 false）：审计事件不落会话（会话仍可加载）；模型可见内容（占位符）已可自日志重建。
   assert.equal(session.events.filter((e) => e.type === 'mask/applied').length, 0)
+})
+
+test('Cordis tracks one restore write per masked message or tool result via a callback', async (t) => {
+  const mock = createMockCtx()
+  t.after(() => mock.dispose())
+  const writes = t.mock.method(mock.domainData.restore, 'set')
+  const tasks = []
+  Object.assign(mock.ctx, { fiber: {
+    task(callback) {
+      const pending = callback()
+      assert.ok(pending instanceof Promise)
+      tasks.push(pending)
+      return pending
+    },
+  } })
+  apply(mock.ctx, { scope: ['messages', 'tools'] })
+  const agent = makeAgent(makeSession({ id: 's1' }))
+  const messages = [makeTextMessage('first@example.com')]
+  const step = await mock.waterfall('agent/pre-step', { agent, messages }, async () => ({ kind: 'enter', messages }))
+  assert.equal(step.messages[0].content[0].text, '<EMAIL_1>')
+  const result = { isError: false, content: [{ type: 'text', text: 'second@example.com' }], value: {} }
+  const tool = await mock.waterfall('tools/post-execute', makeExec({ agent }), result, async () => ({ kind: 'accept' }))
+  assert.equal(tool.content[0].text, '<EMAIL_2>')
+  assert.equal(tasks.length, 2)
+  await Promise.all(tasks)
+  assert.equal(writes.mock.callCount(), 2)
+})
+
+test('a rejected persistence task is reported without failing a masked step', async (t) => {
+  const mock = createMockCtx()
+  t.after(() => mock.dispose())
+  const warnings = []
+  Object.assign(mock.ctx, {
+    fiber: { task: (callback) => Promise.resolve(callback()).finally(() => {}) },
+    logger: () => ({ warn: (message) => warnings.push(message) }),
+  })
+  apply(mock.ctx)
+  const persist = t.mock.method(RestoreStore.prototype, 'persist', async () => { throw new Error('write failed') })
+  const agent = makeAgent(makeSession({ id: 's1' }))
+  const messages = [makeTextMessage('first@example.com')]
+  const step = await mock.waterfall('agent/pre-step', { agent, messages }, async () => ({ kind: 'enter', messages }))
+  assert.equal(step.messages[0].content[0].text, '<EMAIL_1>')
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(persist.mock.callCount(), 1)
+  assert.equal(warnings.filter((message) => message === 'restore table persistence failed').length, 1)
+  assert.ok(warnings.every((message) => !message.includes('write failed')))
 })
 
 test('apply does not mask when nothing to mask (returns downstream decision)', async () => {

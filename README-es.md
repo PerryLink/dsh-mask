@@ -106,6 +106,7 @@ La siguiente tabla muestra los 6 ajustes más comunes. Consulta [docs/configurat
 - **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0`.
 - **Node.js**: `>=24.9.0 <25 || >=26.13.1`.
 - **Cordis / Schemastery**: `@deepseek-ai/cordis ^4.0.5 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5 || ~3.20.0-alpha.3`.
+- En Cordis 4.3.0, el complemento usa una función de retorno de `Fiber.task` para seguir las escrituras de la tabla de restauración tras enmascarar mensajes o resultados de herramientas. Las escrituras siguen siendo asíncronas en versiones anteriores sin este método.
 - **ESM puro**: Sin paso de compilación y sin complementos nativos; funciona en Linux, macOS y Windows.
 
 ## Extensiones y uso avanzado
