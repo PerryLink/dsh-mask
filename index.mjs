@@ -293,7 +293,7 @@ export function renderAuditReport(report, heading = 'mask audit') {
 export function makeMaskTestTool(entities, maxEntries) {
   return defineTool({
     name: TOOL_MASK_TEST,
-    description: 'Mask a snippet of text through the structured regex PII detector (phone, email, ID card, bank card, key, opt-in IP) and report the placeholder result plus replacement count and type distribution. Structured PII regex only: free-text personal names, medical diagnoses, and street addresses are NOT masked. Never returns original values.',
+    description: 'Mask a snippet of text through the structured regex PII detector (phone, email, ID card, bank card, key, opt-in IP) and report the placeholder result plus replacement count and type…',
     parameters: {
       text: { type: 'string', required: true, description: 'The text to run through the structured regex PII masker (phone, email, ID card, bank card, key, opt-in IP). Free-text names, diagnoses, and addresses are not masked.' },
     },
@@ -323,6 +323,7 @@ export function makeMaskTestTool(entities, maxEntries) {
         return [{ type: 'text', text: renderMaskTest(value) }]
       },
     },
+    isConcurrencySafe: () => true,
     async execute(args, exec) {
       exec.signal?.throwIfAborted()
       try {
@@ -398,6 +399,7 @@ export function makeMaskScanTextTool() {
         return [{ type: 'text', text: renderAuditReport(value, 'mask_scan_text') }]
       },
     },
+    isConcurrencySafe: () => true,
     async execute(args, exec) {
       exec.signal?.throwIfAborted()
       return scanText(args.text, { allowSyntheticFixtures: args.allowSyntheticFixtures === true })
@@ -466,6 +468,7 @@ export function makeMaskScanFileTool() {
         return [{ type: 'text', text: renderAuditReport(value, heading) }]
       },
     },
+    isConcurrencySafe: () => true,
     async execute(args, exec) {
       exec.signal?.throwIfAborted()
       return scanFile(args.filePath)
@@ -479,6 +482,7 @@ export function makeMaskScanFileTool() {
  * @param {Partial<Config>} [config] - 插件配置。
  */
 export function apply(ctx, config = {}) {
+  if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
   const resolved = resolveConfig(config)
   if (resolved.enabled === false) return
 
@@ -539,7 +543,7 @@ export function apply(ctx, config = {}) {
   // --- agent/pre-step 遮罩（waterfall：先 next() 取下游决策，再遮罩其消息）。
   if (resolved.scope.includes(SCOPES.MESSAGES)) {
     ctx.on('agent/pre-step', async ({ agent, messages }, next) => {
-      if (fiber?.signal?.aborted) return next()
+      if (fiber?.isDisposed || fiber?.signal?.aborted) return next()
       const sessionId = agent?.session?.id
       if (!isRuntimeEnabled(sessionId)) return next()
       const decision = await next()
@@ -570,7 +574,7 @@ export function apply(ctx, config = {}) {
   // 作用域落在结果这一可改写的模型可见面（见 ARCHITECTURE.md）。
   if (resolved.scope.includes(SCOPES.TOOLS)) {
     ctx.on('tools/post-execute', async (exec, result, next) => {
-      if (fiber?.signal?.aborted) return next()
+      if (fiber?.isDisposed || fiber?.signal?.aborted) return next()
       const sessionId = exec?.agent?.session?.id
       if (!isRuntimeEnabled(sessionId)) return next()
       const decision = await next()
@@ -704,9 +708,24 @@ export function apply(ctx, config = {}) {
   // --- mask_test + mask_scan_text + mask_scan_file 模型工具（Consumer；tools 服务存在时才注册）。
   if (resolved.registerTools) {
     ctx.inject(['tools'], (toolCtx) => {
-      toolCtx.tools.register(makeMaskTestTool(resolved.entities, resolved.maxRestoreEntriesPerSession))
-      toolCtx.tools.register(makeMaskScanTextTool())
-      toolCtx.tools.register(makeMaskScanFileTool())
+      if (toolCtx?.fiber?.isDisposed || toolCtx?.fiber?.signal?.aborted) return
+      const registerTools = () => {
+        const disposers = [
+          toolCtx.tools.register(makeMaskTestTool(resolved.entities, resolved.maxRestoreEntriesPerSession)),
+          toolCtx.tools.register(makeMaskScanTextTool()),
+          toolCtx.tools.register(makeMaskScanFileTool()),
+        ]
+        return () => {
+          for (let i = disposers.length - 1; i >= 0; i--) {
+            if (typeof disposers[i] === 'function') disposers[i]()
+          }
+        }
+      }
+      if (typeof toolCtx.effect === 'function') {
+        toolCtx.effect(registerTools, 'dsh-mask: tools')
+      } else {
+        registerTools()
+      }
     })
   }
 }

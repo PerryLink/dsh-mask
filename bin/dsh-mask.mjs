@@ -80,7 +80,7 @@ async function runAudit(args) {
 
   if (writeBaselinePath) {
     const baseline = createBaseline(report)
-    await fs.writeFile(path.resolve(writeBaselinePath), JSON.stringify(baseline, null, 2) + '\n', 'utf8')
+    await fs.writeFile(path.resolve(writeBaselinePath), JSON.stringify(baseline, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 })
   }
 
   if (asJson) {
