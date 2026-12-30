@@ -48,6 +48,7 @@ import { dshMaskDomainSpec } from './lib/domain.mjs'
 import { deliverPlaintext, resolveRestoreDir } from './lib/deliver.mjs'
 import { redactText } from './lib/sanitize.mjs'
 import { scanFile, scanText, verifyPostMask, createBaseline, STATE_SECRET_WARNING } from './lib/audit.mjs'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 
 export const name = PLUGIN_NAME
 
@@ -482,7 +483,7 @@ export function makeMaskScanFileTool() {
  * @param {Partial<Config>} [config] - 插件配置。
  */
 export function apply(ctx, config = {}) {
-  if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
+  if (!isFiberLive(ctx)) return
   const resolved = resolveConfig(config)
   if (resolved.enabled === false) return
 
@@ -708,7 +709,7 @@ export function apply(ctx, config = {}) {
   // --- mask_test + mask_scan_text + mask_scan_file 模型工具（Consumer；tools 服务存在时才注册）。
   if (resolved.registerTools) {
     ctx.inject(['tools'], (toolCtx) => {
-      if (toolCtx?.fiber?.isDisposed || toolCtx?.fiber?.signal?.aborted) return
+      if (!isFiberLive(toolCtx)) return
       const registerTools = () => {
         const disposers = [
           toolCtx.tools.register(makeMaskTestTool(resolved.entities, resolved.maxRestoreEntriesPerSession)),
