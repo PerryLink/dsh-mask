@@ -121,6 +121,7 @@ dsh plugin --profile web add dsh-mask
 - **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`。
 - **Node.js**：`^24.22.3 || >=26.13.1`。
 - **Cordis / Schemastery**：`@deepseek-ai/cordis ^4.0.5 || ~4.2.0-alpha.3`、`@deepseek-ai/schemastery ^3.18.5 || ~3.20.0-alpha.3`。
+- 在 Cordis 4.3.0 上，遮罩消息或工具结果后，插件通过 `Fiber.task` 回调跟踪恢复表写入。旧版没有该方法时仍异步写入。
 - **纯 ESM**：无构建步骤、零原生编译依赖，支持 Linux、macOS 与 Windows。
 
 ## 扩展与进阶

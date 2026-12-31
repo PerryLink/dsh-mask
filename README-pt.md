@@ -106,6 +106,7 @@ A tabela abaixo lista as 6 configurações mais comuns. Veja [docs/configuration
 - **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0`.
 - **Node.js**: `>=24.9.0 <25 || >=26.13.1`.
 - **Cordis / Schemastery**: `@deepseek-ai/cordis ^4.0.5 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5 || ~3.20.0-alpha.3`.
+- No Cordis 4.3.0, o plugin usa um callback de `Fiber.task` para acompanhar a gravação da tabela de restauração após mascarar mensagens ou resultados de ferramentas. A gravação continua assíncrona em versões anteriores sem esse método.
 - **ESM puro**: Zero etapa de build e zero addons nativos; roda em Linux, macOS e Windows.
 
 ## Extensões e uso avançado

@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Fixed a Cordis 4.3.0 `callback is not a function` error that could interrupt a turn after masking a message or tool result.
+
 ## [0.3.4] - 2026-12-28
 
 - Compatibility: fix DSH `0.4.0-rc.1` typecheck/CI gates and republish.
