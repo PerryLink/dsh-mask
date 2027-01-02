@@ -10,7 +10,7 @@
 *Middleware de mascaramento de PII para o DeepSeek Harness: mascara por regex telefones e documentos de identidade da China continental, e-mails, cartões bancários, chaves e IPs opcionais antes das chamadas ao modelo, mantendo a tabela de restauração no host com `/mask` e `mask_test`.*
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` (verificado `v0.4.0-rc.1`) · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · Plugin comunitário, sem afiliação com a DeepSeek · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | Português | [हिन्दी](README-hi.md)
+DSH `>=0.4.0-rc.1 <0.5.0-0` (verificado `v0.4.0-rc.1`) · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · Plugin comunitário, sem afiliação com a DeepSeek · [简体中文](README.md) | [English](README-en.md) | [繁體中文](README-zh-TW.md) | [日本語](README-ja.md) | [한국어](README-ko.md) | [हिन्दी](README-hi.md) | [Español](README-es.md) | Português | [Français](README-fr.md) | [Deutsch](README-de.md) | [Русский](README-ru.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->

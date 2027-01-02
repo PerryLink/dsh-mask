@@ -1,10 +1,22 @@
-// scripts/verify-readmes.mjs — 双语 README 一致性门（CI 与本地共用）。
+// scripts/verify-readmes.mjs — 11 语 README 一致性门（CI 与本地共用）。
 import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const FILES = ['README.md', 'README-en.md']
+const FILES = [
+  'README.md',
+  'README-en.md',
+  'README-zh-TW.md',
+  'README-ja.md',
+  'README-ko.md',
+  'README-hi.md',
+  'README-es.md',
+  'README-pt.md',
+  'README-fr.md',
+  'README-de.md',
+  'README-ru.md',
+]
 
 let failed = 0
 for (const file of FILES) {

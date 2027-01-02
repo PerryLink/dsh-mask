@@ -1,31 +1,40 @@
 #!/usr/bin/env node
 // @ts-nocheck
-// Multi-language README sync gate: dynamically discovers all README language
-// files in the repository (including the source README.md) and verifies
-// section-count parity, DSH install command parity (when present in source),
+// Multi-language README sync gate: verifies all 11 canonical hyphenated README
+// files exist and share section-count parity, DSH install command parity,
 // configuration key parity, and language switcher presence.
 // Read-only; zero third-party dependencies.
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const README_RE = /^README(?:[-.](?:[a-z]{2}(?:-[a-zA-Z]{2})?))?\.md$/u
-const CONFIG_HEADING_RE = /^##\s+(?:Configuration|Config|Configuración|Configuração|配置|配置项|配置说明|कॉन्फ़िगरेशन|कॉन्फ़िगर)(?:\s|$)/iu
+const CANONICAL_READMES = [
+  'README.md',
+  'README-en.md',
+  'README-zh-TW.md',
+  'README-ja.md',
+  'README-ko.md',
+  'README-hi.md',
+  'README-es.md',
+  'README-pt.md',
+  'README-fr.md',
+  'README-de.md',
+  'README-ru.md',
+]
+const CONFIG_HEADING_RE = /^##\s+(?:Configuration|Config|Configuración|Configuração|Konfiguration|Конфигурация|配置|配置项|配置说明|設定|구성|कॉन्फ़िगरेशन|कॉन्फ़िगर)(?:\s|$)/iu
 const SEPARATOR_ROW_RE = /^\|\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$/u
 const INSTALL_RE = /\b(?:dsh|dsh1024)\s+plugin\s+(?:--profile\s+\S+\s+add|install)\s+[^\r\n`"|)]+/gu
 
 const HEADER_CELLS = new Set([
   'key', 'flag', 'option', 'name', 'setting', 'field', 'parameter', 'param', 'env', 'variable', 'property',
-  '键', '配置键', '配置项', '参数', '选项', '字段', '属性', '名称', '变量',
+  '键', '鍵', '配置键', '配置項', '配置项', '参数', '选项', '字段', '属性', '名称', '变量',
+  'キー', '設定', '키', '설정',
   'clave', 'opción', 'opcion', 'nombre', 'parámetro', 'parametro', 'campo', 'configuración', 'configuracion', 'ajuste',
   'chave', 'opção', 'opcao', 'nome', 'parâmetro', 'parametro', 'configuração', 'configuracao',
+  'clé', 'cle', 'schlüssel', 'schluessel', 'ключ',
   'कुंजी', 'विकल्प', 'नाम', 'पैरामीटर', 'फ़ील्ड', 'सेटिंग',
 ])
-
-const discoverReadmes = (dir) => readdirSync(dir)
-  .filter((name) => README_RE.test(name))
-  .sort((a, b) => (a === 'README.md' ? -1 : b === 'README.md' ? 1 : a.localeCompare(b)))
 
 const sectionCount = (text) => (text.match(/^## /gmu) ?? []).length
 
@@ -68,40 +77,14 @@ const extractTableKeys = (sectionLines) => {
   return { hasTable, keys: [...new Set(keys)] }
 }
 
-const extractProseConfigKeys = (sectionLines) => {
-  const keys = []
-  let inFence = false
-  for (const rawLine of sectionLines) {
-    const line = rawLine.trim()
-    if (line.startsWith('```')) {
-      inFence = !inFence
-      continue
-    }
-    if (inFence) continue
-    if (!/^[-*]\s+/u.test(line)) continue
-    const firstToken = line.match(/^[-*]\s+`([a-zA-Z0-9_.-]+)`/u)
-    if (firstToken) keys.push(firstToken[1])
-  }
-  return [...new Set(keys)]
-}
-
 const extractSwitcherTargets = (text) => {
-  const matches = [...text.matchAll(/\((README(?:[-.][a-zA-Z-]+)?\.md)\)/gu)]
+  const matches = [...text.matchAll(/\((README(?:-[a-zA-Z-]+)?\.md)\)/gu)]
   return [...new Set(matches.map((m) => m[1]))]
 }
 
-const files = discoverReadmes(root)
 const failures = []
-
-if (!files.includes('README.md')) {
-  failures.push('README.md is missing')
-}
-if (files.length < 2) {
-  failures.push(`expected at least 2 README language files, found ${files.length}`)
-}
-
 const contents = new Map()
-for (const file of files) {
+for (const file of CANONICAL_READMES) {
   const filePath = path.join(root, file)
   if (!existsSync(filePath)) {
     failures.push(`${file} is missing`)
@@ -126,11 +109,9 @@ const expectedSections = sectionCount(sourceText)
 const expectedInstalls = extractInstallCommands(sourceText)
 const sourceConfigLines = extractConfigSection(sourceText)
 const sourceTable = sourceConfigLines ? extractTableKeys(sourceConfigLines) : { hasTable: false, keys: [] }
-const sourceProseKeys = !sourceTable.hasTable && sourceConfigLines ? extractProseConfigKeys(sourceConfigLines) : []
-const expectedKeys = sourceTable.hasTable ? sourceTable.keys : sourceProseKeys
-const sourceSwitcher = extractSwitcherTargets(sourceText)
+const expectedKeys = sourceTable.keys
 
-for (const file of files) {
+for (const file of CANONICAL_READMES) {
   const text = contents.get(file)
   if (!text) continue
 
@@ -148,27 +129,17 @@ for (const file of files) {
   if (expectedKeys.length > 0) {
     const fileConfigLines = extractConfigSection(text)
     const fileTable = fileConfigLines ? extractTableKeys(fileConfigLines) : { hasTable: false, keys: [] }
-    if (sourceTable.hasTable && fileTable.hasTable) {
-      const targetSet = new Set(fileTable.keys)
-      for (const key of expectedKeys) {
-        if (!targetSet.has(key)) {
-          failures.push(`${file}: missing config table key "${key}"`)
-        }
-      }
-    } else {
-      for (const key of expectedKeys) {
-        if (!text.includes(`\`${key}\``) && !text.includes(key)) {
-          failures.push(`${file}: missing config key "${key}"`)
-        }
+    const targetSet = new Set(fileTable.keys)
+    for (const key of expectedKeys) {
+      if (!targetSet.has(key)) {
+        failures.push(`${file}: missing config table key "${key}"`)
       }
     }
   }
 
-  if (sourceSwitcher.length > 0) {
-    const targetLinks = extractSwitcherTargets(text)
-    if (targetLinks.length === 0) {
-      failures.push(`${file}: missing language switcher links`)
-    }
+  const targetLinks = extractSwitcherTargets(text)
+  if (targetLinks.length < 10) {
+    failures.push(`${file}: expected 10 switcher links, found ${targetLinks.length}`)
   }
 }
 
@@ -178,5 +149,4 @@ if (failures.length > 0) {
   process.exit(1)
 }
 
-const installSummary = expectedInstalls.length > 0 ? `${expectedInstalls.length} install command(s)` : 'install command N/A'
-console.log(`readme-sync: all ${files.length} READMEs (${files.join(', ')}) share ${expectedSections} sections, ${installSummary}, and ${expectedKeys.length} config key(s)`)
+console.log(`readme-sync: all ${CANONICAL_READMES.length} READMEs share ${expectedSections} sections, ${expectedInstalls.length} install command(s), and ${expectedKeys.length} config key(s)`)

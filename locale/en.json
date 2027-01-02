@@ -2,6 +2,6 @@
   "meta": {
     "title": "Mask",
     "description": "Anonymize personal data at the model boundary — keep the restore table exclusively on your host.",
-    "detail": "README-en.md"
+    "detail": "docs/MARKET-en.md"
   }
 }
